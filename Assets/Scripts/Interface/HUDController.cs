@@ -25,8 +25,12 @@ namespace NutriMind.Interface
         [Header("Toast")]
         [SerializeField] TMP_Text toastText;
         [SerializeField] float toastSeconds = 2.5f;
+        [SerializeField] float toastFloatDistance = 42f;
 
-        float toastUntil;
+        RectTransform toastRect;
+        CanvasGroup toastGroup;
+        Vector2 toastBaseAnchoredPos;
+        bool toastInitialized;
 
         void Start()
         {
@@ -112,17 +116,58 @@ namespace NutriMind.Interface
 
         public void Toast(string message)
         {
-            toastText.text = message;
-            toastText.gameObject.SetActive(true);
-            toastUntil = Time.unscaledTime + toastSeconds;
-        }
+            if (toastText == null) return;
 
-        void Update()
-        {
-            if (toastText != null && toastText.gameObject.activeSelf && Time.unscaledTime > toastUntil)
+            if (!toastInitialized)
             {
-                toastText.gameObject.SetActive(false);
+                toastRect = toastText.rectTransform;
+                toastBaseAnchoredPos = toastRect.anchoredPosition;
+                toastGroup = toastText.GetComponent<CanvasGroup>();
+                if (toastGroup == null) toastGroup = toastText.gameObject.AddComponent<CanvasGroup>();
+                toastInitialized = true;
             }
+
+            GameObject go = toastText.gameObject;
+            LeanTween.cancel(go);
+
+            toastText.text = message;
+            toastRect.anchoredPosition = toastBaseAnchoredPos - new Vector2(0f, 16f);
+            toastGroup.alpha = 0f;
+            go.SetActive(true);
+
+            float fadeInTime = 0.22f;
+            float fadeOutTime = 0.45f;
+            float holdTime = Mathf.Max(0.4f, toastSeconds - fadeInTime - fadeOutTime);
+
+            // Float up into place + fade in
+            LeanTween.moveY(toastRect, toastBaseAnchoredPos.y, fadeInTime)
+                .setEase(LeanTweenType.easeOutCubic)
+                .setIgnoreTimeScale(true);
+
+            LeanTween.alphaCanvas(toastGroup, 1f, fadeInTime)
+                .setEase(LeanTweenType.easeOutQuad)
+                .setIgnoreTimeScale(true)
+                .setOnComplete(() =>
+                {
+                    if (toastText == null) return;
+
+                    // Float further up + fade out, then hide automatically
+                    LeanTween.moveY(toastRect, toastBaseAnchoredPos.y + toastFloatDistance, fadeOutTime)
+                        .setDelay(holdTime)
+                        .setEase(LeanTweenType.easeInQuad)
+                        .setIgnoreTimeScale(true);
+
+                    LeanTween.alphaCanvas(toastGroup, 0f, fadeOutTime)
+                        .setDelay(holdTime)
+                        .setEase(LeanTweenType.easeInQuad)
+                        .setIgnoreTimeScale(true)
+                        .setOnComplete(() =>
+                        {
+                            if (toastText == null) return;
+                            toastText.gameObject.SetActive(false);
+                            toastRect.anchoredPosition = toastBaseAnchoredPos;
+                        });
+                });
         }
     }
 }

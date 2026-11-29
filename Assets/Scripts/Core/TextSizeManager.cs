@@ -92,6 +92,10 @@ namespace NutriMind.Core
         {
             if (txt == null) return;
 
+            // Only scale Canvas UI text; leave 3D world-space TextMeshPro (e.g. ArcTitle) at its designed world size.
+            if (!(txt is TextMeshProUGUI))
+                return;
+
             // SweetAlertPopup dynamically sizes its own text per message and applies TextSizeScale directly.
             if (txt.GetComponentInParent<NutriMind.Interface.SweetAlertPopup>(true) != null)
                 return;

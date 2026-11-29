@@ -184,6 +184,25 @@ namespace NutriMind.Core
             Commit();
         }
 
+        public bool HasDiscovery(string discoveryId)
+        {
+            if (Save == null || string.IsNullOrEmpty(discoveryId)) return false;
+            return Save.collectedRewards.Contains("clue:" + discoveryId);
+        }
+
+        public int AwardDiscoveryPoints(string discoveryId, int points)
+        {
+            if (Save == null || string.IsNullOrEmpty(discoveryId)) return 0;
+            string key = "clue:" + discoveryId;
+            if (Save.collectedRewards.Contains(key)) return 0;
+
+            Save.collectedRewards.Add(key);
+            int awarded = Mathf.Max(0, points);
+            Save.totalPoints += awarded;
+            Commit();
+            return awarded;
+        }
+
         public int CompleteFinalChallenge(MissionData mission)
         {
             MissionProgress mp = Save.GetMission(mission.id, true);
