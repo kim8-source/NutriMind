@@ -25,6 +25,7 @@ namespace NutriMind.Interface
 
         Canvas rootCanvas;
         CanvasGroup backdropGroup;
+        Image backdropImage;
         RectTransform cardRect;
         CanvasGroup cardGroup;
         RectTransform iconCircleRect;
@@ -36,6 +37,7 @@ namespace NutriMind.Interface
         TMP_Text okButtonText;
 
         Action onCloseCallback;
+        bool isSideReadingMode;
 
         static readonly Color SuccessColor = new Color32(56, 178, 108, 255);
         static readonly Color ErrorColor = new Color32(229, 77, 66, 255);
@@ -69,6 +71,29 @@ namespace NutriMind.Interface
             EnsureInstance();
             if (s_Instance == null) return;
             s_Instance.ShowInternal(title, message, type, showOkButton, onClose, okLabel);
+        }
+
+        /// <summary>
+        /// Shows a non-backdrop-dismissable LeanTween SweetAlert docked on the right side of the screen
+        /// (used for Source Sorting reading so the activity cards remain interactive on the left).
+        /// </summary>
+        public static void ShowSideReading(string title, string message, bool okButtonInteractable = false, string okLabel = "Close")
+        {
+            EnsureInstance();
+            if (s_Instance == null) return;
+            s_Instance.ShowSideReadingInternal(title, message, okButtonInteractable, okLabel);
+        }
+
+        public static void SetOkButtonInteractable(bool interactable)
+        {
+            if (s_Instance == null) return;
+            s_Instance.ApplyOkButtonInteractable(interactable);
+        }
+
+        public static void HideIfSideReading()
+        {
+            if (s_Instance == null || !s_Instance.gameObject.activeSelf || !s_Instance.isSideReadingMode) return;
+            s_Instance.HideInternal();
         }
 
         public static void Hide()
@@ -152,6 +177,7 @@ namespace NutriMind.Interface
             backdropRt.offsetMax = Vector2.zero;
             Image backdropImg = backdropGo.GetComponent<Image>();
             backdropImg.color = new Color(0.06f, 0.08f, 0.14f, 0.62f);
+            backdropImage = backdropImg;
             backdropGroup = backdropGo.GetComponent<CanvasGroup>();
 
             // Modal card
@@ -266,6 +292,17 @@ namespace NutriMind.Interface
 
         void ShowInternal(string title, string message, AlertType type, bool showOkButton, Action onClose, string okLabel)
         {
+            isSideReadingMode = false;
+            if (backdropImage != null)
+            {
+                backdropImage.color = new Color(0.06f, 0.08f, 0.14f, 0.62f);
+                backdropImage.raycastTarget = true;
+            }
+            cardRect.anchorMin = new Vector2(0.5f, 0.5f);
+            cardRect.anchorMax = new Vector2(0.5f, 0.5f);
+            cardRect.pivot = new Vector2(0.5f, 0.5f);
+            ApplyOkButtonInteractable(true);
+
             TMP_FontAsset bodyFont = FindFredokaFont(false);
             TMP_FontAsset boldFont = FindFredokaFont(true) ?? bodyFont;
             if (bodyFont != null) messageText.font = bodyFont;
@@ -314,7 +351,7 @@ namespace NutriMind.Interface
             }
 
             // Dynamically resize modal & font sizes based on how much text is shown
-            ApplyDynamicLayout(safeMsg, showOkButton);
+            ApplyDynamicLayout(safeMsg, showOkButton, false);
 
             gameObject.SetActive(true);
 
@@ -370,7 +407,91 @@ namespace NutriMind.Interface
             }
         }
 
-        void ApplyDynamicLayout(string safeMsg, bool showOkButton)
+        void ShowSideReadingInternal(string title, string message, bool okButtonInteractable, string okLabel)
+        {
+            isSideReadingMode = true;
+
+            TMP_FontAsset bodyFont = FindFredokaFont(false);
+            TMP_FontAsset boldFont = FindFredokaFont(true) ?? bodyFont;
+            if (bodyFont != null) messageText.font = bodyFont;
+            if (boldFont != null)
+            {
+                titleText.font = boldFont;
+                okButtonText.font = boldFont;
+            }
+
+            onCloseCallback = null;
+            string safeTitle = string.IsNullOrEmpty(title) ? "" : title;
+            string safeMsg = string.IsNullOrEmpty(message) ? "" : message;
+            titleText.text = safeTitle;
+            messageText.text = safeMsg;
+
+            iconCircleImage.color = InfoColor;
+            iconGlyphImage.sprite = GetInfoSprite();
+
+            if (backdropImage != null)
+            {
+                // Transparent & non-blocking so pressing outside does not dismiss and left-side ActivityPanel stays clickable.
+                backdropImage.color = Color.clear;
+                backdropImage.raycastTarget = false;
+            }
+
+            // Dock on the empty right side of the screen
+            cardRect.anchorMin = new Vector2(1f, 0.5f);
+            cardRect.anchorMax = new Vector2(1f, 0.5f);
+            cardRect.pivot = new Vector2(1f, 0.5f);
+
+            if (okButton != null)
+            {
+                okButton.gameObject.SetActive(true);
+                if (okButton.image != null) okButton.image.color = InfoColor;
+                if (okButtonText != null) okButtonText.text = string.IsNullOrEmpty(okLabel) ? "Close" : okLabel;
+            }
+            ApplyOkButtonInteractable(okButtonInteractable);
+
+            ApplyDynamicLayout(safeMsg, true, true);
+
+            gameObject.SetActive(true);
+
+            LeanTween.cancel(backdropGroup.gameObject);
+            LeanTween.cancel(cardRect.gameObject);
+            LeanTween.cancel(iconCircleRect.gameObject);
+
+            backdropGroup.alpha = 1f;
+            cardGroup.alpha = 0f;
+            cardRect.anchoredPosition = new Vector2(-36f, 0f);
+            cardRect.localScale = Vector3.one * 0.78f;
+            iconCircleRect.localScale = Vector3.one * 0.25f;
+
+            LeanTween.alphaCanvas(cardGroup, 1f, 0.22f).setIgnoreTimeScale(true);
+            LeanTween.scale(cardRect.gameObject, Vector3.one, 0.28f)
+                .setEaseOutBack()
+                .setIgnoreTimeScale(true);
+            LeanTween.scale(iconCircleRect.gameObject, Vector3.one, 0.3f)
+                .setEaseOutBack()
+                .setDelay(0.06f)
+                .setIgnoreTimeScale(true);
+        }
+
+        void ApplyOkButtonInteractable(bool interactable)
+        {
+            if (okButton == null) return;
+            okButton.interactable = interactable;
+            if (okButton.image != null)
+            {
+                Color c = okButton.image.color;
+                c.a = interactable ? 1f : 0.42f;
+                okButton.image.color = c;
+            }
+            if (okButtonText != null)
+            {
+                Color tc = okButtonText.color;
+                tc.a = interactable ? 1f : 0.6f;
+                okButtonText.color = tc;
+            }
+        }
+
+        void ApplyDynamicLayout(string safeMsg, bool showOkButton, bool sideDocked)
         {
             int len = safeMsg.Length;
 
@@ -378,7 +499,13 @@ namespace NutriMind.Interface
             float cardWidth;
             float maxMsgFont;
             float titleFontMax;
-            if (len <= 45)
+            if (sideDocked)
+            {
+                cardWidth = 600f;
+                maxMsgFont = 26f;
+                titleFontMax = 38f;
+            }
+            else if (len <= 45)
             {
                 cardWidth = 780f;
                 maxMsgFont = 36f;

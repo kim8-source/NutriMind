@@ -23,6 +23,7 @@ namespace NutriMind.Interface
         [SerializeField] TMP_Text instructionsText;
         [SerializeField] TMP_Text buttonLabel;
         [SerializeField] Button doneButton;          // the one big button: Check / Next / Continue
+        [SerializeField] Button previousButton;      // optional: step back or return to LessonPanel
 
         [Header("New fields")]
         [SerializeField] TMP_Text feedbackText;
@@ -61,6 +62,9 @@ namespace NutriMind.Interface
         bool placeholder;
         bool solved;
         int attempts;
+        bool allowReturnToLesson;
+
+        public bool WentBack { get; private set; }
 
         // Per-step state. Arrays are indexed by ITEM number (the order in the JSON), not by screen position.
         int[] order;        // screen slot -> item number
@@ -80,6 +84,14 @@ namespace NutriMind.Interface
         void Awake()
         {
             doneButton.onClick.AddListener(OnMainButton);
+            if (previousButton == null)
+            {
+                previousButton = (transform.Find("Card/PreviousButton")
+                    ?? transform.Find("PreviousButton")
+                    ?? transform.Find("Card/BackButton")
+                    ?? transform.Find("BackButton"))?.GetComponent<Button>();
+            }
+            if (previousButton != null) previousButton.onClick.AddListener(OnPreviousButton);
             if (cardTemplate != null) cardTemplate.gameObject.SetActive(false);
             if (writeInput != null) writeInput.onValueChanged.AddListener(OnWriteChanged);
             if (feedbackText != null) feedbackText.gameObject.SetActive(false);
@@ -89,6 +101,8 @@ namespace NutriMind.Interface
 
         public void ShowMiniGame(MiniGameData game)
         {
+            WentBack = false;
+            allowReturnToLesson = true;
             Open();
             Begin("Practice: " + Safe(game != null ? game.name : null),
                   game != null ? game.steps : null,
@@ -98,6 +112,8 @@ namespace NutriMind.Interface
 
         public void ShowFinal(FinalChallengeData challenge)
         {
+            WentBack = false;
+            allowReturnToLesson = false;
             Open();
             Begin("Final Challenge: " + Safe(challenge != null ? challenge.title : null),
                   challenge != null ? challenge.steps : null,
@@ -136,6 +152,7 @@ namespace NutriMind.Interface
             if (writeInput != null) writeInput.gameObject.SetActive(false);
             if (buttonLabel != null) buttonLabel.text = lastLabel;
             doneButton.interactable = true;
+            UpdatePreviousButton();
         }
 
         void ShowStep()
@@ -149,9 +166,18 @@ namespace NutriMind.Interface
             nextRank = 0;
 
             titleText.text = heading + (steps.Count > 1 ? "  (" + (stepIndex + 1) + "/" + steps.Count + ")" : "");
-            instructionsText.text = Safe(step.prompt)
-                + (string.IsNullOrEmpty(step.context) ? "" : "\n\n" + step.context);
+            bool hasContext = !string.IsNullOrEmpty(step.context);
+            instructionsText.text = Safe(step.prompt);
             SetFeedback("", true);
+
+            if (hasContext)
+            {
+                SweetAlertPopup.ShowSideReading(heading, step.context, false, "Close");
+            }
+            else
+            {
+                SweetAlertPopup.HideIfSideReading();
+            }
 
             bool isWrite = step.type == "write";
             bool isSort = step.type == "sort";
@@ -183,12 +209,41 @@ namespace NutriMind.Interface
             }
 
             Refresh();
+            UpdatePreviousButton();
+        }
+
+        void UpdatePreviousButton()
+        {
+            if (previousButton == null) return;
+            bool show = allowReturnToLesson || (!placeholder && stepIndex > 0);
+            previousButton.gameObject.SetActive(show);
+        }
+
+        void OnPreviousButton()
+        {
+            if (!placeholder && stepIndex > 0)
+            {
+                stepIndex--;
+                ShowStep();
+                return;
+            }
+
+            if (allowReturnToLesson)
+            {
+                SweetAlertPopup.HideIfSideReading();
+                WentBack = true;
+                ClearSpawned();
+                Close();
+            }
         }
 
         void OnMainButton()
         {
+            SweetAlertPopup.SetOkButtonInteractable(true);
+
             if (placeholder)
             {
+                SweetAlertPopup.HideIfSideReading();
                 Close();
                 return;
             }
@@ -204,6 +259,7 @@ namespace NutriMind.Interface
             }
             else
             {
+                SweetAlertPopup.HideIfSideReading();
                 ClearSpawned();
                 Close();
             }

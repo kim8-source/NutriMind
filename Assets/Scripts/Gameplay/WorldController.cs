@@ -110,9 +110,10 @@ namespace NutriMind.Gameplay
             busy = true;
             player.InputEnabled = false;
 
-            yield return flow.Run(mission, station.Data);
+            yield return flow.Run(mission, station.Data, station);
 
             for (int i = 0; i < stations.Length; i++) stations[i].Refresh();
+            RefreshDiscoverables();
             RefreshBarriers(true);
             hud.Refresh(mission);
 
@@ -171,60 +172,117 @@ namespace NutriMind.Gameplay
             barriers.Clear();
             barriers.AddRange(FindObjectsByType<UnlockableBarrier>(FindObjectsInactive.Include, FindObjectsSortMode.None));
 
-            // Zero-setup default discoverables for LiteraQuest if none are manually placed in the scene
-            if (discoverables.Count == 0 && worldId == WorldCatalog.Eng && stations != null && stations.Length > 0)
+            // Infer checkpointIndex from the nearest station for any discoverable left at 0.
+            if (stations != null && stations.Length > 0)
             {
-                SpawnDefaultLiteraQuestDiscoverables();
+                for (int i = 0; i < discoverables.Count; i++)
+                {
+                    WorldDiscoverable d = discoverables[i];
+                    if (d == null || d.CheckpointIndex > 0) continue;
+
+                    CheckpointStation nearest = null;
+                    float bestDist = float.MaxValue;
+                    for (int s = 0; s < stations.Length; s++)
+                    {
+                        if (stations[s] == null) continue;
+                        float dist = (d.transform.position - stations[s].transform.position).sqrMagnitude;
+                        if (dist < bestDist)
+                        {
+                            bestDist = dist;
+                            nearest = stations[s];
+                        }
+                    }
+                    if (nearest != null)
+                    {
+                        d.SetCheckpointIndex(nearest.checkpointIndex);
+                    }
+                }
             }
 
-            for (int i = 0; i < discoverables.Count; i++)
-            {
-                discoverables[i].RefreshState();
-            }
+            // Spawn a random-positioned placeholder object for any checkpoint (1-3) that has no assigned discoverable yet.
+            SpawnMissingCheckpointPlaceholders();
 
+            RefreshDiscoverables();
             RefreshBarriers(false);
         }
 
-        void SpawnDefaultLiteraQuestDiscoverables()
+        int GetCurrentCheckpointIndex()
         {
-            string mId = mission != null ? mission.id : "ENG";
-            string mTitle = mission != null ? mission.title : "LiteraQuest";
-
-            var defs = new (int cpIndex, string suffix, string title, string msg, DiscoverableKind kind, Color color, Vector3 offset)[]
+            if (mission == null || GameSession.Instance == null) return 1;
+            for (int cp = 1; cp <= 3; cp++)
             {
-                (1, "book", "Storybook Clue",
-                    "You inspect an open village storybook for \"" + mTitle + "\". Look closely at the characters, setting, and problem!",
-                    DiscoverableKind.Book, new Color(0.25f, 0.65f, 1f), new Vector3(2.8f, 0f, 1.8f)),
-                (2, "clue", "Hidden Clue",
+                if (!GameSession.Instance.IsCheckpointCompleted(mission, cp))
+                    return cp;
+            }
+            return 0; // All checkpoints completed
+        }
+
+        void RefreshDiscoverables()
+        {
+            int activeCp = GetCurrentCheckpointIndex();
+            for (int i = 0; i < discoverables.Count; i++)
+            {
+                if (discoverables[i] != null)
+                {
+                    discoverables[i].RefreshState(activeCp);
+                }
+            }
+        }
+
+        void SpawnMissingCheckpointPlaceholders()
+        {
+            if (stations == null || stations.Length == 0) return;
+
+            string mId = mission != null ? mission.id : worldId;
+            string mTitle = mission != null ? mission.title : worldId;
+
+            var placeholderDefs = new (string suffix, string title, string msg, DiscoverableKind kind, Color color, PrimitiveType shape)[]
+            {
+                ("placeholder_cp1", "Hidden Clue",
+                    "You found a hidden clue for \"" + mTitle + "\"! Look closely at the details as you continue.",
+                    DiscoverableKind.Book, new Color(0.25f, 0.65f, 1f), PrimitiveType.Cube),
+                ("placeholder_cp2", "Hidden Clue",
                     "You found a hidden clue on the path! Keep paying attention to details as you head toward the next station.",
-                    DiscoverableKind.Clue, new Color(1f, 0.82f, 0.2f), new Vector3(-2.8f, 0f, 1.6f)),
-                (3, "key", "Library Key",
-                    "You collected a shining Library Key! Finish the final checkpoint to unlock the mission finale.",
-                    DiscoverableKind.Key, new Color(0.35f, 0.95f, 0.55f), new Vector3(2.5f, 0f, -2.0f)),
+                    DiscoverableKind.Clue, new Color(1f, 0.82f, 0.2f), PrimitiveType.Sphere),
+                ("placeholder_cp3", "Hidden Key",
+                    "You collected a shining Key! Finish the final checkpoint to unlock the mission finale.",
+                    DiscoverableKind.Key, new Color(0.35f, 0.95f, 0.55f), PrimitiveType.Cylinder),
             };
 
-            for (int i = 0; i < defs.Length; i++)
+            for (int cp = 1; cp <= 3; cp++)
             {
-                var d = defs[i];
+                bool hasForCp = false;
+                for (int i = 0; i < discoverables.Count; i++)
+                {
+                    if (discoverables[i] != null && discoverables[i].CheckpointIndex == cp)
+                    {
+                        hasForCp = true;
+                        break;
+                    }
+                }
+                if (hasForCp) continue;
+
                 CheckpointStation anchor = null;
                 for (int s = 0; s < stations.Length; s++)
                 {
-                    if (stations[s] != null && stations[s].checkpointIndex == d.cpIndex)
+                    if (stations[s] != null && stations[s].checkpointIndex == cp)
                     {
                         anchor = stations[s];
                         break;
                     }
                 }
-                if (anchor == null) anchor = stations[0];
                 if (anchor == null) continue;
 
-                PrimitiveType shape = d.kind == DiscoverableKind.Book ? PrimitiveType.Cube
-                    : d.kind == DiscoverableKind.Key ? PrimitiveType.Cylinder
-                    : PrimitiveType.Sphere;
+                var d = placeholderDefs[cp - 1];
+                var go = GameObject.CreatePrimitive(d.shape);
+                go.name = worldId + "_" + d.suffix;
 
-                var go = GameObject.CreatePrimitive(shape);
-                go.name = "LiteraQuest_" + d.suffix;
-                Vector3 pos = anchor.transform.position + d.offset;
+                // Random offset around the checkpoint station on ground level
+                float angle = Random.Range(0f, Mathf.PI * 2f);
+                float dist = Random.Range(2.4f, 4.2f);
+                Vector3 offset = new Vector3(Mathf.Cos(angle) * dist, 0f, Mathf.Sin(angle) * dist);
+                Vector3 pos = anchor.transform.position + offset;
+
                 if (Physics.Raycast(pos + Vector3.up * 5f, Vector3.down, out RaycastHit groundHit, 20f, ~0, QueryTriggerInteraction.Ignore))
                 {
                     pos.y = groundHit.point.y + 0.35f;
@@ -240,14 +298,11 @@ namespace NutriMind.Gameplay
                         ? new Vector3(0.32f, 0.35f, 0.32f)
                         : new Vector3(0.45f, 0.45f, 0.45f);
 
-                // Replace default solid collider with a generous trigger sphere for InteractionDetector.
-                // DestroyImmediate is required here (not Destroy) so the collider is gone in the same
-                // frame before we add the trigger sphere — otherwise both briefly coexist.
                 var defaultCol = go.GetComponent<Collider>();
                 if (defaultCol != null) DestroyImmediate(defaultCol);
                 var trigger = go.AddComponent<SphereCollider>();
                 trigger.isTrigger = true;
-                trigger.radius = 1.5f; // kept within InteractionDetector radius (3 m)
+                trigger.radius = 1.5f;
 
                 var rend = go.GetComponent<Renderer>();
                 if (rend != null)
@@ -258,8 +313,7 @@ namespace NutriMind.Gameplay
                 }
 
                 var item = go.AddComponent<WorldDiscoverable>();
-                int unlockReq = d.cpIndex > 1 ? d.cpIndex : 0;
-                item.ConfigureRuntime(mId + "_" + d.suffix, d.title, d.msg, d.kind, unlockReq, 5);
+                item.ConfigureRuntime(mId + "_" + d.suffix, d.title, d.msg, d.kind, 0, 5, cp);
                 discoverables.Add(item);
             }
         }

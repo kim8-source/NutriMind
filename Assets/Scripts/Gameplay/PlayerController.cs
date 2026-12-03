@@ -19,10 +19,10 @@ namespace NutriMind.Gameplay
         [SerializeField] float gravity = -20f;
 
         [Header("Jump Settings")]
-        [SerializeField] float jumpHeight = 1.6f;
+        [SerializeField] float jumpHeight = 1.35f;
         [SerializeField] bool canJump = true;
         [Tooltip("Normalized start time (0-0.5) to skip Mixamo crouch wind-up so animation matches takeoff.")]
-        [SerializeField, Range(0f, 0.5f)] float jumpAnimStartOffset = 0.18f;
+        [SerializeField, Range(0f, 0.5f)] float jumpAnimStartOffset = 0.28f;
 
         [Header("Mobile Controls")]
         [Tooltip("If true, pushing the mobile joystick all the way to the outer edge (> 90%) will also trigger run.")]
@@ -40,6 +40,8 @@ namespace NutriMind.Gameplay
         CharacterController controller;
         float verticalSpeed;
         float lastGroundedTime;
+        float lastJumpTime = -10f;
+        bool hasJumpedSinceGrounded;
         float jumpBufferTimer;
         bool keyboardShiftHeld;
         int speedHash;
@@ -182,6 +184,10 @@ namespace NutriMind.Gameplay
             if (grounded)
             {
                 lastGroundedTime = Time.time;
+                if (Time.time - lastJumpTime > 0.12f)
+                {
+                    hasJumpedSinceGrounded = false;
+                }
                 if (verticalSpeed < 0f) verticalSpeed = -2f;
             }
             else
@@ -193,10 +199,11 @@ namespace NutriMind.Gameplay
             if (jumpBufferTimer > 0f)
             {
                 jumpBufferTimer -= Time.deltaTime;
-                if (grounded)
+                if (grounded && !hasJumpedSinceGrounded)
                 {
                     jumpBufferTimer = 0f;
-                    ExecuteJump();
+                    hasJumpedSinceGrounded = true;
+                    ExecuteJump(jumpHeight);
                 }
             }
 
@@ -222,24 +229,22 @@ namespace NutriMind.Gameplay
 
         public void Jump()
         {
-            if (!InputEnabled || !canJump) return;
+            if (!InputEnabled || !canJump || hasJumpedSinceGrounded) return;
 
-            // Allow jump if currently grounded or within coyote time (0.2s of leaving ground).
-            // No jump buffer: buffering would cause an auto-jump ~1 second later when the
-            // player lands, because the buffer countdown runs in Update() and fires ExecuteJump()
-            // the moment isGrounded becomes true — which looks like a second unprompted jump.
+            // Only allow one jump per grounded state (grounded or within 0.2s coyote window).
             if (Time.time - lastGroundedTime <= 0.2f)
             {
-                lastGroundedTime = -10f; // Consume coyote time so double jump is prevented
-                jumpBufferTimer = 0f;    // Clear any stale buffer
-                ExecuteJump();
+                lastGroundedTime = -10f;
+                jumpBufferTimer = 0f;
+                hasJumpedSinceGrounded = true;
+                ExecuteJump(jumpHeight);
             }
-            // If in mid-air and not within coyote window, do nothing (no buffer).
         }
 
-        void ExecuteJump()
+        void ExecuteJump(float height)
         {
-            verticalSpeed = Mathf.Sqrt(jumpHeight * -2f * gravity);
+            lastJumpTime = Time.time;
+            verticalSpeed = Mathf.Sqrt(height * -2f * gravity);
 
             if (animator != null)
             {
@@ -247,9 +252,10 @@ namespace NutriMind.Gameplay
                 {
                     animator.ResetTrigger(jumpHash);
                 }
-                // CrossFade immediately with a slight start offset to skip the Mixamo crouch wind-up
-                // so the visual takeoff matches the physical jump without delay.
-                animator.CrossFadeInFixedTime("Jump", 0.04f, 0, jumpAnimStartOffset);
+                // Play immediately from jumpAnimStartOffset and force evaluation this frame
+                // so takeoff animation has zero blend/frame delay.
+                animator.Play("Jump", 0, jumpAnimStartOffset);
+                animator.Update(0f);
             }
         }
 

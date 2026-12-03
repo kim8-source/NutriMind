@@ -102,30 +102,43 @@ namespace NutriMind.Interface
 
             bool isCheckpoint = !string.IsNullOrEmpty(title) && title.IndexOf("checkpoint", StringComparison.OrdinalIgnoreCase) >= 0;
 
+            bool noNewReward = string.IsNullOrEmpty(rewardName) && points <= 0;
+
             // Load and apply corresponding reward icon (Leaf for checkpoints, Medal for missions)
             if (rewardIcon != null)
             {
-                Sprite icon = isCheckpoint ? checkpointRewardSprite : missionRewardSprite;
-                if (icon == null)
+                if (noNewReward)
                 {
-                    icon = isCheckpoint
-                        ? (Resources.Load<Sprite>("Badges/leaf") ?? FindFallbackSprite("checklisticon", "leaf"))
-                        : (Resources.Load<Sprite>("Badges/medal") ?? FindFallbackSprite("medal", "star"));
+                    rewardIcon.gameObject.SetActive(false);
                 }
-
-                if (icon != null)
+                else
                 {
-                    rewardIcon.sprite = icon;
-                    rewardIcon.color = Color.white;
-                    rewardIcon.preserveAspect = true;
-                    rewardIcon.gameObject.SetActive(true);
+                    Sprite icon = isCheckpoint ? checkpointRewardSprite : missionRewardSprite;
+                    if (icon == null)
+                    {
+                        icon = isCheckpoint
+                            ? (Resources.Load<Sprite>("Badges/leaf") ?? FindFallbackSprite("checklisticon", "leaf"))
+                            : (Resources.Load<Sprite>("Badges/medal") ?? FindFallbackSprite("medal", "star"));
+                    }
+
+                    if (icon != null)
+                    {
+                        rewardIcon.sprite = icon;
+                        rewardIcon.color = Color.white;
+                        rewardIcon.preserveAspect = true;
+                        rewardIcon.gameObject.SetActive(true);
+                    }
                 }
             }
 
             // Reward text: removed "Reward:" prefix and any parentheses
             if (rewardText != null)
             {
-                if (isCheckpoint)
+                if (noNewReward)
+                {
+                    rewardText.text = "Already Completed";
+                }
+                else if (isCheckpoint)
                 {
                     rewardText.text = defaultCheckpointRewardText;
                 }

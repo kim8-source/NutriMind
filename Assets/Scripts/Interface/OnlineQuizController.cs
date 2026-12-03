@@ -1222,10 +1222,24 @@ namespace NutriMind.Interface
             SetPanelActive(panelOffline, false);
 
             QuizAttemptData attempt = lastServerResult;
-            int pct = Mathf.RoundToInt(attempt.percentage);
 
-            // Score is in POINTS (teachers can make a question worth more than 1 point).
-            if (scoreText != null) scoreText.text = attempt.score + " / " + attempt.max_score;
+            // Count correct questions out of total questions (e.g. score / 10) instead of raw point totals.
+            int correctCount = 0;
+            if (serverCorrect != null)
+            {
+                for (int i = 0; i < serverCorrect.Length; i++)
+                {
+                    if (serverCorrect[i]) correctCount++;
+                }
+            }
+            int totalQuestions = questions.Count > 0
+                ? questions.Count
+                : (attempt.results != null && attempt.results.Count > 0 ? attempt.results.Count : attempt.max_score);
+            int pct = totalQuestions > 0
+                ? Mathf.RoundToInt((float)correctCount / totalQuestions * 100f)
+                : Mathf.RoundToInt(attempt.percentage);
+
+            if (scoreText != null) scoreText.text = correctCount + " / " + totalQuestions;
             if (percentText != null) percentText.text = "Percentage: " + pct + "%";
 
             if (resultTimeUsedText != null)

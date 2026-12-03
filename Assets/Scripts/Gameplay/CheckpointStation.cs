@@ -1,3 +1,4 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using NutriMind.Core;
@@ -17,6 +18,16 @@ namespace NutriMind.Gameplay
         [SerializeField] GameObject lockedMarker;
         [SerializeField] GameObject availableMarker;   // glowing book / "!" marker
         [SerializeField] GameObject completedMarker;
+
+        [Header("NPC Animation")]
+        [SerializeField] Animator npcAnimator;
+        [Tooltip("-1 = Natural random/alternating Talk1 & Talk2 while speaking; 0 = Talk1 only; 1 = Talk2 only.")]
+        [SerializeField] int talkVariant = -1;
+
+        static readonly int IsTalkingHash = Animator.StringToHash("IsTalking");
+        static readonly int TalkVariantHash = Animator.StringToHash("TalkVariant");
+        bool isTalking;
+        Coroutine talkRoutine;
 
         public MissionData Mission { get; private set; }
         public CheckpointData Data { get; private set; }
@@ -58,6 +69,111 @@ namespace NutriMind.Gameplay
         public void Interact()
         {
             if (WorldController.Instance != null) WorldController.Instance.StartCheckpoint(this);
+        }
+
+        public void SetTalking(bool talking)
+        {
+            if (npcAnimator == null) npcAnimator = ResolveNpcAnimator();
+            if (npcAnimator == null) return;
+
+            isTalking = talking;
+            if (talkRoutine != null)
+            {
+                StopCoroutine(talkRoutine);
+                talkRoutine = null;
+            }
+
+            if (!talking)
+            {
+                npcAnimator.SetBool(IsTalkingHash, false);
+                npcAnimator.CrossFadeInFixedTime("Idle", 0.2f);
+                return;
+            }
+
+            if (talkVariant >= 0)
+            {
+                int fixedVariant = talkVariant % 2;
+                PlayTalkVariant(fixedVariant);
+            }
+            else
+            {
+                talkRoutine = StartCoroutine(TalkCycleRoutine());
+            }
+        }
+
+        void PlayTalkVariant(int variant)
+        {
+            if (npcAnimator == null) return;
+            npcAnimator.SetInteger(TalkVariantHash, variant);
+            npcAnimator.SetBool(IsTalkingHash, true);
+            npcAnimator.CrossFadeInFixedTime(variant == 0 ? "Talk1" : "Talk2", 0.25f);
+        }
+
+        IEnumerator TalkCycleRoutine()
+        {
+            int current = Random.Range(0, 2);
+            int consecutiveSame = 0;
+
+            while (isTalking && npcAnimator != null)
+            {
+                PlayTalkVariant(current);
+
+                // Wait 1-2 natural gesture phrases before switching/repeating
+                yield return new WaitForSecondsRealtime(Random.Range(3.2f, 5.5f));
+                if (!isTalking) break;
+
+                // ~70% chance to alternate to the other talk animation, or force switch after 2 in a row
+                if (consecutiveSame >= 1 || Random.value < 0.7f)
+                {
+                    current = 1 - current;
+                    consecutiveSame = 0;
+                }
+                else
+                {
+                    consecutiveSame++;
+                }
+            }
+
+            talkRoutine = null;
+        }
+
+        static bool HasParameter(Animator anim, int hash)
+        {
+            if (anim == null || anim.runtimeAnimatorController == null) return false;
+            var ps = anim.parameters;
+            for (int i = 0; i < ps.Length; i++)
+            {
+                if (ps[i].nameHash == hash) return true;
+            }
+            return false;
+        }
+
+        Animator ResolveNpcAnimator()
+        {
+            Animator child = GetComponentInChildren<Animator>();
+            if (child != null && HasParameter(child, IsTalkingHash)) return child;
+
+            // Find the nearest NPC Animator using NPCAnimator.controller (has IsTalking parameter),
+            // e.g. placed under Zone_StoryGarden, Zone_TruthHall, or Zone_WorldLibrary.
+            Animator[] animators = FindObjectsByType<Animator>(FindObjectsSortMode.None);
+            Animator best = null;
+            float bestDist = float.MaxValue;
+            for (int i = 0; i < animators.Length; i++)
+            {
+                Animator a = animators[i];
+                if (a == null || a.GetComponentInParent<PlayerController>() != null)
+                    continue;
+                if (!HasParameter(a, IsTalkingHash))
+                    continue;
+
+                float dist = (a.transform.position - transform.position).sqrMagnitude;
+                if (dist < bestDist)
+                {
+                    bestDist = dist;
+                    best = a;
+                }
+            }
+            return best ?? child;
         }
     }
 }

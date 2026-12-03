@@ -6,9 +6,9 @@ namespace NutriMind.Gameplay
 {
     // Attach to the RunButton UI GameObject in the HUD.
     // Works reliably anytime: whether idle, walking, running, or transitioning between them.
-    // 1. Quick Tap: Toggles persistent Run mode ON/OFF.
-    // 2. Press and Hold: Temporarily sprints while held down, then returns to previous toggle state on release.
-    public class RunButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, ICancelHandler
+    // 1. Quick Tap (< holdThreshold): Toggles persistent Run mode ON/OFF (both while idle and while moving).
+    // 2. Press and Hold (>= holdThreshold): Runs while held down, then turns Run OFF on release.
+    public class RunButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, ICancelHandler
     {
         [Tooltip("Reference to the player controller. Auto-detected if null.")]
         [SerializeField] PlayerController player;
@@ -18,7 +18,7 @@ namespace NutriMind.Gameplay
         [SerializeField] Color activeRunningColor = new Color(0.7f, 1f, 0.7f, 1f);
 
         [Tooltip("Time in seconds to differentiate between a tap and a press-and-hold.")]
-        [SerializeField] float holdThreshold = 0.18f;
+        [SerializeField] float holdThreshold = 0.25f;
 
         float pointerDownTime;
         bool isPointerDown;
@@ -35,7 +35,10 @@ namespace NutriMind.Gameplay
             var btn = GetComponent<Button>();
             if (btn != null)
             {
-                btn.onClick.RemoveAllListeners();
+                // Replace the UnityEvent instance to wipe out BOTH runtime AND Inspector-serialized
+                // persistent listeners (e.g. PlayerController.ToggleRun), which RemoveAllListeners()
+                // does not clear and which otherwise fire on PointerClick and invert our tap/hold state.
+                btn.onClick = new Button.ButtonClickedEvent();
                 // Prevent Button's ColorTint/Selection states from overriding RunButton's active/inactive visual color.
                 btn.transition = Selectable.Transition.None;
                 var nav = btn.navigation;
@@ -79,6 +82,19 @@ namespace NutriMind.Gameplay
             HandleRelease(false);
         }
 
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            if (!isPointerDown) return;
+            if (eventData != null && activePointerId != int.MinValue && eventData.pointerId != activePointerId) return;
+
+            // If the touch/mouse was already released when exiting, release immediately.
+            // If still held down, keep sprinting until the finger lifts (handled by OnPointerUp or Update).
+            if (!IsActivePointerStillPressed())
+            {
+                HandleRelease(false);
+            }
+        }
+
         public void OnCancel(BaseEventData eventData)
         {
             if (!isPointerDown) return;
@@ -101,10 +117,14 @@ namespace NutriMind.Gameplay
 
                 if (!cancelled && duration < holdThreshold)
                 {
-                    // QUICK TAP: Toggle persistent run state
+                    // QUICK TAP (while idle or moving): Toggle persistent run state ON/OFF
                     player.SetRunToggled(!wasToggledOnDown);
                 }
-                // PRESS AND HOLD (or cancelled): leave IsRunToggled untouched so it returns to previous toggle state
+                else
+                {
+                    // PRESS AND HOLD (or cancelled): Releasing turns run OFF
+                    player.SetRunToggled(false);
+                }
                 UpdateVisual(player.IsRunning);
             }
             else
@@ -195,7 +215,10 @@ namespace NutriMind.Gameplay
                 {
                     if (t.touchId.ReadValue() == activeTouchId)
                     {
-                        return t.press.isPressed;
+                        var phase = t.phase.ReadValue();
+                        return t.press.isPressed
+                            && phase != UnityEngine.InputSystem.TouchPhase.Ended
+                            && phase != UnityEngine.InputSystem.TouchPhase.Canceled;
                     }
                 }
                 return false;

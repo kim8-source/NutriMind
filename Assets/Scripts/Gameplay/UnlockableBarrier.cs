@@ -40,8 +40,8 @@ namespace NutriMind.Gameplay
         bool gateOpened;
         Quaternion closedLocalRotation;
 
-        public string PromptText => "Unlock Path";
-        public bool CanInteract => !IsUnlocked;
+        public string PromptText => (animateGateOpen && !openOnTriggerEnter && IsUnlocked) ? "Open" : "Unlock Path";
+        public bool CanInteract => !IsUnlocked || (animateGateOpen && !openOnTriggerEnter && !gateOpened);
 
         void Awake()
         {
@@ -76,11 +76,7 @@ namespace NutriMind.Gameplay
             {
                 IsUnlocked = true;
 
-                if (animateGateOpen)
-                {
-                    if (!openOnTriggerEnter) OpenGate();
-                }
-                else
+                if (!animateGateOpen)
                 {
                     if (blockingCollider != null) blockingCollider.enabled = false;
                     if (lockedVisual != null) lockedVisual.SetActive(false);
@@ -136,7 +132,15 @@ namespace NutriMind.Gameplay
 
         public void Interact()
         {
-            if (IsUnlocked) return;
+            if (IsUnlocked)
+            {
+                if (animateGateOpen && !openOnTriggerEnter && !gateOpened)
+                {
+                    AudioManager.PlayClick();
+                    OpenGate();
+                }
+                return;
+            }
 
             string requirement = "";
             if (unlockAfterCheckpoint > 0)

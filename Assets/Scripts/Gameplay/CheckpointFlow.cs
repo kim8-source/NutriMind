@@ -18,34 +18,51 @@ namespace NutriMind.Gameplay
         [SerializeField] QuizPanel quizPanel;
         [SerializeField] RewardPanel rewardPanel;
 
-        public IEnumerator Run(MissionData mission, CheckpointData checkpoint)
+        public IEnumerator Run(MissionData mission, CheckpointData checkpoint, CheckpointStation station = null)
         {
-            // 1. NPC dialogue (opening line + reading passage when the checkpoint has one)
             var lines = new List<string>();
             if (!string.IsNullOrEmpty(checkpoint.npcOpening)) lines.Add(checkpoint.npcOpening);
             if (!string.IsNullOrEmpty(checkpoint.reading)) lines.Add(checkpoint.reading);
             if (lines.Count == 0) lines.Add("Let's begin!");
 
-            dialoguePanel.Show(checkpoint.npcName, lines);
-            yield return new WaitUntil(() => dialoguePanel.IsDone);
-
-            // 2. Lesson
-            lessonPanel.Show(checkpoint.title, checkpoint.lesson);
-            yield return new WaitUntil(() => lessonPanel.IsDone);
-
-            // 3. Mini-game (placeholder until you build the real ones, Step 9 in the guide)
-            activityPanel.ShowMiniGame(checkpoint.miniGame);
-            yield return new WaitUntil(() => activityPanel.IsDone);
+            // Allow stepping back from Lesson -> NPC Dialogue and Activity -> Lesson to re-read.
+            int stage = 0;
+            while (stage < 3)
+            {
+                if (stage == 0)
+                {
+                    if (station != null) station.SetTalking(true);
+                    dialoguePanel.Show(checkpoint.npcName, lines);
+                    yield return new WaitUntil(() => dialoguePanel.IsDone);
+                    if (station != null) station.SetTalking(false);
+                    stage = 1;
+                }
+                else if (stage == 1)
+                {
+                    lessonPanel.Show(checkpoint.title, checkpoint.lesson);
+                    yield return new WaitUntil(() => lessonPanel.IsDone);
+                    stage = lessonPanel.WentBack ? 0 : 2;
+                }
+                else if (stage == 2)
+                {
+                    activityPanel.ShowMiniGame(checkpoint.miniGame);
+                    yield return new WaitUntil(() => activityPanel.IsDone);
+                    stage = activityPanel.WentBack ? 1 : 3;
+                }
+            }
 
             // 4. Questions
             quizPanel.Show(checkpoint.questions);
             yield return new WaitUntil(() => quizPanel.IsDone);
 
-            // 5. Save, then show the reward
+            // 5. Save, then show the reward (no points/rewards if mission is already finished)
+            bool alreadyFinishedMission = GameSession.Instance != null && GameSession.Instance.IsFinalChallengeComplete(mission);
             var responses = new List<QuestionResponse>(quizPanel.Responses);
             int points = GameSession.Instance.CompleteCheckpoint(mission, checkpoint, responses);
 
-            rewardPanel.Show("Checkpoint Complete!", checkpoint.rewardName, points, "Continue");
+            string rewardTitle = alreadyFinishedMission ? "Checkpoint Replayed!" : "Checkpoint Complete!";
+            string rewardName = alreadyFinishedMission ? "" : checkpoint.rewardName;
+            rewardPanel.Show(rewardTitle, rewardName, points, "Continue");
             yield return new WaitUntil(() => rewardPanel.IsDone);
         }
     }

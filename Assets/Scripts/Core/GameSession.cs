@@ -142,6 +142,13 @@ namespace NutriMind.Core
             int points = correct * Config.pointsPerCorrectAnswer;
 
             MissionProgress mp = Save.GetMission(mission.id, true);
+
+            // Prevent point/reward farming when replaying an already-finished mission.
+            if (mp.finalChallengeComplete)
+            {
+                return 0;
+            }
+
             CheckpointProgress cp = mp.GetCheckpoint(checkpoint.id, true);
 
             int newPoints = 0;

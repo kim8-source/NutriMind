@@ -26,16 +26,21 @@ namespace NutriMind.Gameplay
         [SerializeField] DiscoverableKind kind = DiscoverableKind.Clue;
 
         [Header("Progression & Rewards")]
-        [Tooltip("Optional: checkpoint index (1-3) that must be unlocked before this item appears. 0 = always available.")]
+        [Tooltip("Which checkpoint (1, 2, or 3) this discoverable belongs to. 0 = auto-detect from nearest station.")]
+        [SerializeField] int checkpointIndex = 0;
+        [Tooltip("Optional: checkpoint index (1-3) that must be unlocked before this item can be collected. 0 = always available.")]
         [SerializeField] int requireCheckpointUnlocked = 0;
         [SerializeField] int bonusPoints = 5;
         [SerializeField] bool hideAfterCollect = true;
+        [Tooltip("If true, each mission tracks its own collection of this item so it repeats in Mission 1, 2, 3, etc.")]
+        [SerializeField] bool perMission = true;
 
         [Header("Visuals")]
         [SerializeField] bool bobAndSpin = true;
         [SerializeField] Transform visualTarget;
 
         public bool IsCollected { get; private set; }
+        public int CheckpointIndex => checkpointIndex;
         public string DiscoveryId => discoveryId;
         public string Title => title;
         public string DiscoveryMessage => discoveryMessage;
@@ -72,7 +77,7 @@ namespace NutriMind.Gameplay
             }
         }
 
-        public void ConfigureRuntime(string id, string itemTitle, string message, DiscoverableKind itemKind, int unlockAfterCp = 0, int points = 5)
+        public void ConfigureRuntime(string id, string itemTitle, string message, DiscoverableKind itemKind, int unlockAfterCp = 0, int points = 5, int assignedCheckpoint = 0)
         {
             discoveryId = id;
             title = itemTitle;
@@ -80,7 +85,13 @@ namespace NutriMind.Gameplay
             kind = itemKind;
             requireCheckpointUnlocked = unlockAfterCp;
             bonusPoints = points;
+            if (assignedCheckpoint > 0) checkpointIndex = assignedCheckpoint;
             RefreshState();
+        }
+
+        public void SetCheckpointIndex(int cpIndex)
+        {
+            checkpointIndex = cpIndex;
         }
 
         void Awake()
@@ -106,29 +117,48 @@ namespace NutriMind.Gameplay
             }
         }
 
+        string GetScopedDiscoveryId()
+        {
+            string baseId = string.IsNullOrEmpty(discoveryId) ? gameObject.name : discoveryId;
+            if (!perMission || GameSession.Instance == null || GameSession.Instance.CurrentMission == null)
+            {
+                return baseId;
+            }
+
+            string missionPrefix = GameSession.Instance.CurrentMission.id + "_";
+            if (baseId.StartsWith(missionPrefix))
+            {
+                return baseId;
+            }
+            return missionPrefix + baseId;
+        }
+
         void Start()
         {
             if (string.IsNullOrEmpty(discoveryId))
             {
-                string missionId = GameSession.Instance != null && GameSession.Instance.CurrentMission != null
-                    ? GameSession.Instance.CurrentMission.id
-                    : "WORLD";
-                discoveryId = missionId + "_" + gameObject.name;
+                discoveryId = gameObject.name;
             }
             RefreshState();
         }
 
-        public void RefreshState()
+        public void RefreshState(int activeCheckpointIndex = -1)
         {
-            if (GameSession.Instance != null && !string.IsNullOrEmpty(discoveryId))
+            string scopedId = GetScopedDiscoveryId();
+            if (GameSession.Instance != null && !string.IsNullOrEmpty(scopedId))
             {
-                IsCollected = GameSession.Instance.HasDiscovery(discoveryId);
+                IsCollected = GameSession.Instance.HasDiscovery(scopedId);
             }
 
-            if (hideAfterCollect && IsCollected)
+            bool visible = !(hideAfterCollect && IsCollected);
+
+            // Show only objects assigned to the currently active checkpoint.
+            if (visible && checkpointIndex > 0 && activeCheckpointIndex >= 0)
             {
-                gameObject.SetActive(false);
+                visible = (activeCheckpointIndex == checkpointIndex);
             }
+
+            gameObject.SetActive(visible);
         }
 
         void Update()
@@ -149,7 +179,7 @@ namespace NutriMind.Gameplay
             int awarded = 0;
             if (GameSession.Instance != null)
             {
-                awarded = GameSession.Instance.AwardDiscoveryPoints(discoveryId, bonusPoints);
+                awarded = GameSession.Instance.AwardDiscoveryPoints(GetScopedDiscoveryId(), bonusPoints);
             }
 
             if (WorldController.Instance != null)
