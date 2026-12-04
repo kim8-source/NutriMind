@@ -53,3 +53,7 @@ _doc_*.txt
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# Unity crash-recovery scene backups
+/[Aa]ssets/_Recovery/
+/[Aa]ssets/_Recovery.meta
