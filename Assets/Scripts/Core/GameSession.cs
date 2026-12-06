@@ -210,6 +210,18 @@ namespace NutriMind.Core
             return awarded;
         }
 
+        /// <summary>
+        /// Adds or subtracts points from a NutriMind Mind Challenge (clamped at 0 minimum).
+        /// </summary>
+        public int AddMindChallengePoints(int delta)
+        {
+            if (Save == null) return 0;
+            int before = Save.totalPoints;
+            Save.totalPoints = Mathf.Max(0, Save.totalPoints + delta);
+            Commit();
+            return Save.totalPoints - before;
+        }
+
         public int CompleteFinalChallenge(MissionData mission)
         {
             MissionProgress mp = Save.GetMission(mission.id, true);

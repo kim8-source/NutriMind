@@ -107,6 +107,9 @@ namespace NutriMind.Interface
         [Tooltip("Prefab for a collected badge (consisting of an Image and a TMP_Text)")]
         [SerializeField] GameObject collectedBadgePrefab;
 
+        int activeBadgeTierFilter = 0; // 0 = All, 1 = Tier 1, 2 = Tier 2, 3 = Tier 3
+        readonly Button[] badgeFilterButtons = new Button[4];
+
         [Header("Progress Panel - LiteraQuest (English)")]
         [Tooltip("Percentage text for LiteraQuest (e.g. 11%)")]
         [SerializeField] TMP_Text engPercentText;
@@ -267,6 +270,7 @@ namespace NutriMind.Interface
             WireButton("Button_Profile", ShowProfile);
             WireButton("Button_Progress", ShowProgress);
             WireButton("Button_Settings", ShowSettings);
+            WireButton("Button_Leaderboard", ShowLeaderboard);
             WireButton("Button_Logout", Logout);
 
             // Wire Choose Activity cards (even if panel was inactive at start)
@@ -951,6 +955,133 @@ namespace NutriMind.Interface
                                         ?? panelProfile.transform.Find("Collection/Content")
                                         ?? panelProfile.transform.Find("Collection");
             }
+
+            EnsureBadgeFilterButtons();
+        }
+
+        void EnsureBadgeFilterButtons()
+        {
+            if (panelProfile == null) return;
+
+            string[] names = { "Button_BadgeAll", "Button_BadgeTier1", "Button_BadgeTier2", "Button_BadgeTier3" };
+            string[] labels = { "All", "Tier 1", "Tier 2", "Tier 3" };
+
+            bool allFound = true;
+            for (int i = 0; i < 4; i++)
+            {
+                if (badgeFilterButtons[i] != null) continue;
+                Transform found = panelProfile.transform.Find(names[i]);
+                if (found == null)
+                {
+                    foreach (Transform t in panelProfile.GetComponentsInChildren<Transform>(true))
+                    {
+                        if (t.name == names[i]) { found = t; break; }
+                    }
+                }
+                if (found != null)
+                {
+                    int tier = i;
+                    badgeFilterButtons[i] = found.GetComponent<Button>();
+                    if (badgeFilterButtons[i] != null)
+                    {
+                        badgeFilterButtons[i].onClick.RemoveAllListeners();
+                        badgeFilterButtons[i].onClick.AddListener(() => SetBadgeFilter(tier));
+                    }
+                }
+                else
+                {
+                    allFound = false;
+                }
+            }
+
+            if (allFound)
+            {
+                UpdateBadgeFilterVisuals();
+                return;
+            }
+
+            // Auto-create a clean horizontal filter bar above the badge ScrollView if no scene buttons exist
+            Transform existingBar = panelProfile.transform.Find("BadgeFilterBar");
+            if (existingBar == null)
+            {
+                Transform anchorTarget = panelProfile.transform.Find("Scroll View")
+                    ?? (collectedBadgesContainer != null ? collectedBadgesContainer.parent : null);
+                Transform barParent = anchorTarget != null && anchorTarget.parent != null
+                    ? anchorTarget.parent
+                    : panelProfile.transform;
+
+                var barGo = new GameObject("BadgeFilterBar", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+                barGo.transform.SetParent(barParent, false);
+                var barRt = barGo.GetComponent<RectTransform>();
+                barRt.anchorMin = new Vector2(0.5f, 0.5f);
+                barRt.anchorMax = new Vector2(0.5f, 0.5f);
+                barRt.pivot = new Vector2(0.5f, 0.5f);
+                barRt.sizeDelta = new Vector2(560f, 44f);
+                if (anchorTarget is RectTransform targetRt)
+                {
+                    barRt.anchoredPosition = new Vector2(targetRt.anchoredPosition.x, targetRt.anchoredPosition.y + targetRt.rect.height * 0.5f + 26f);
+                }
+
+                var hlg = barGo.GetComponent<HorizontalLayoutGroup>();
+                hlg.spacing = 10f;
+                hlg.childAlignment = TextAnchor.MiddleCenter;
+                hlg.childControlWidth = true;
+                hlg.childControlHeight = true;
+                hlg.childForceExpandWidth = true;
+                hlg.childForceExpandHeight = true;
+
+                for (int i = 0; i < 4; i++)
+                {
+                    int tier = i;
+                    var btnGo = new GameObject(names[i], typeof(RectTransform), typeof(Image), typeof(Button));
+                    btnGo.transform.SetParent(barGo.transform, false);
+                    var img = btnGo.GetComponent<Image>();
+                    var btn = btnGo.GetComponent<Button>();
+                    btn.targetGraphic = img;
+                    btn.onClick.AddListener(() => SetBadgeFilter(tier));
+                    badgeFilterButtons[i] = btn;
+
+                    var lblGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+                    lblGo.transform.SetParent(btnGo.transform, false);
+                    var lblRt = lblGo.GetComponent<RectTransform>();
+                    lblRt.anchorMin = Vector2.zero;
+                    lblRt.anchorMax = Vector2.one;
+                    lblRt.offsetMin = Vector2.zero;
+                    lblRt.offsetMax = Vector2.zero;
+                    var txt = lblGo.GetComponent<TextMeshProUGUI>();
+                    txt.text = labels[i];
+                    txt.fontSize = 20f;
+                    txt.fontStyle = FontStyles.Bold;
+                    txt.alignment = TextAlignmentOptions.Center;
+                }
+            }
+
+            UpdateBadgeFilterVisuals();
+        }
+
+        public void SetBadgeFilter(int tier)
+        {
+            activeBadgeTierFilter = Mathf.Clamp(tier, 0, 3);
+            UpdateBadgeFilterVisuals();
+            PopulateProfileData();
+        }
+
+        void UpdateBadgeFilterVisuals()
+        {
+            Color activeBg = new Color32(59, 130, 246, 255);
+            Color inactiveBg = new Color32(226, 232, 240, 255);
+            Color activeTxt = Color.white;
+            Color inactiveTxt = new Color32(51, 65, 85, 255);
+
+            for (int i = 0; i < badgeFilterButtons.Length; i++)
+            {
+                if (badgeFilterButtons[i] == null) continue;
+                bool selected = (i == activeBadgeTierFilter);
+                if (badgeFilterButtons[i].image != null)
+                    badgeFilterButtons[i].image.color = selected ? activeBg : inactiveBg;
+                var txt = badgeFilterButtons[i].GetComponentInChildren<TMP_Text>();
+                if (txt != null) txt.color = selected ? activeTxt : inactiveTxt;
+            }
         }
 
         static string GetRankTitleForLevel(int lvl)
@@ -1210,7 +1341,43 @@ namespace NutriMind.Interface
                 }
             }
 
+            // Rank badges from highest to lowest tier in the Profile badge list ScrollView
+            badges.Sort((a, b) =>
+            {
+                int cmp = GetBadgeRankScore(b).CompareTo(GetBadgeRankScore(a));
+                if (cmp != 0) return cmp;
+                return string.Compare(a, b, StringComparison.OrdinalIgnoreCase);
+            });
+
+            if (activeBadgeTierFilter > 0)
+            {
+                badges.RemoveAll(b => GetBadgeTier(b) != activeBadgeTierFilter);
+            }
+
             return badges;
+        }
+
+        int GetBadgeTier(string badgeName)
+        {
+            int score = GetBadgeRankScore(badgeName);
+            if (score >= 4) return 3; // Tier 3 (highest: M3 / Honor / Master)
+            if (score == 3 || score == 2) return 2; // Tier 2 (mid: M2 / Seeker / Curious)
+            return 1; // Tier 1 (starter: M1 / Apprentice)
+        }
+
+        int GetBadgeRankScore(string badgeName)
+        {
+            if (string.IsNullOrEmpty(badgeName)) return 0;
+            string lower = badgeName.ToLowerInvariant();
+            if (lower.Contains("master") || lower.Contains("atlas") || lower.Contains("earth explorer") || lower.Contains("active hero"))
+                return 5;
+            if (lower.Contains("honor") || lower.Contains("wisdom") || lower.Contains("crystal") || lower.Contains("eco guardian") || lower.Contains("wellness pioneer"))
+                return 4;
+            if (lower.Contains("seeker") || lower.Contains("critical") || lower.Contains("persuasion") || lower.Contains("communicator"))
+                return 3;
+            if (lower.Contains("curious") || lower.Contains("lantern") || lower.Contains("matter master") || lower.Contains("fitness champion"))
+                return 2;
+            return 1;
         }
 
         bool IsBadgeItem(string raw)
@@ -1934,9 +2101,27 @@ namespace NutriMind.Interface
             SceneManager.LoadScene(SceneNames.MainMenu);
         }
 
+        public void ShowLeaderboard()
+        {
+            if (ClickIgnored("ShowLeaderboard")) return;
+            LeaderboardPanel.Show();
+        }
+
         public void Logout()
         {
             if (ClickIgnored("Logout")) return;
+            SweetAlertPopup.ShowConfirm(
+                "Log Out",
+                "Are you sure to log out?",
+                ConfirmLogout,
+                null,
+                "Log Out",
+                "Cancel"
+            );
+        }
+
+        void ConfirmLogout()
+        {
             if (GameSession.Instance != null) GameSession.Instance.SignOut();
             ApiSession.SignOut(); // the learner stays remembered on this device for offline sign-in
             s_ignoreClicksUntil = Time.unscaledTime + 0.6f;

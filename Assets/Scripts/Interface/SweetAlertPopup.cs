@@ -35,8 +35,11 @@ namespace NutriMind.Interface
         TMP_Text messageText;
         Button okButton;
         TMP_Text okButtonText;
+        Button cancelButton;
+        TMP_Text cancelButtonText;
 
         Action onCloseCallback;
+        Action onCancelCallback;
         bool isSideReadingMode;
 
         static readonly Color SuccessColor = new Color32(56, 178, 108, 255);
@@ -62,6 +65,13 @@ namespace NutriMind.Interface
 
         public static void ShowInfo(string title, string message, bool showOkButton = true, Action onClose = null, string okLabel = "OK")
             => Show(title, message, AlertType.Info, showOkButton, onClose, okLabel);
+
+        public static void ShowConfirm(string title, string message, Action onConfirm, Action onCancel = null, string confirmLabel = "Yes", string cancelLabel = "Cancel")
+        {
+            EnsureInstance();
+            if (s_Instance == null) return;
+            s_Instance.ShowConfirmInternal(title, message, onConfirm, onCancel, confirmLabel, cancelLabel);
+        }
 
         public static void ShowLoading(string title, string message)
             => Show(title, message, AlertType.Loading, false, null, "OK");
@@ -288,6 +298,69 @@ namespace NutriMind.Interface
             okButtonText.fontStyle = FontStyles.Bold;
             okButtonText.color = Color.white;
             okButtonText.alignment = TextAlignmentOptions.Center;
+
+            // Cancel Button (hidden unless ShowConfirm is used)
+            GameObject cancelGo = new GameObject("CancelButton", typeof(RectTransform), typeof(Image), typeof(Button));
+            cancelGo.transform.SetParent(cardGo.transform, false);
+            RectTransform cancelRt = cancelGo.GetComponent<RectTransform>();
+            cancelRt.anchorMin = new Vector2(0.5f, 0f);
+            cancelRt.anchorMax = new Vector2(0.5f, 0f);
+            cancelRt.pivot = new Vector2(0.5f, 0f);
+            cancelRt.anchoredPosition = new Vector2(-145f, 32f);
+            cancelRt.sizeDelta = new Vector2(240f, 72f);
+            Image cancelImg = cancelGo.GetComponent<Image>();
+            cancelImg.sprite = rounded;
+            cancelImg.type = Image.Type.Sliced;
+            cancelImg.color = new Color32(148, 163, 184, 255);
+
+            cancelButton = cancelGo.GetComponent<Button>();
+            cancelButton.targetGraphic = cancelImg;
+            cancelButton.onClick.AddListener(HideCancelInternal);
+
+            GameObject cancelLabelGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            cancelLabelGo.transform.SetParent(cancelGo.transform, false);
+            RectTransform cancelLabelRt = cancelLabelGo.GetComponent<RectTransform>();
+            cancelLabelRt.anchorMin = Vector2.zero;
+            cancelLabelRt.anchorMax = Vector2.one;
+            cancelLabelRt.offsetMin = Vector2.zero;
+            cancelLabelRt.offsetMax = Vector2.zero;
+            cancelButtonText = cancelLabelGo.GetComponent<TextMeshProUGUI>();
+            if (boldFont != null) cancelButtonText.font = boldFont;
+            cancelButtonText.text = "Cancel";
+            cancelButtonText.fontSize = 32f;
+            cancelButtonText.fontStyle = FontStyles.Bold;
+            cancelButtonText.color = Color.white;
+            cancelButtonText.alignment = TextAlignmentOptions.Center;
+            cancelGo.SetActive(false);
+        }
+
+        void PositionButtons(bool showCancel)
+        {
+            if (okButton != null)
+            {
+                RectTransform okRt = okButton.GetComponent<RectTransform>();
+                okRt.anchoredPosition = showCancel ? new Vector2(145f, 32f) : new Vector2(0f, 32f);
+                okRt.sizeDelta = new Vector2(showCancel ? 240f : 250f, 72f);
+            }
+            if (cancelButton != null)
+            {
+                cancelButton.gameObject.SetActive(showCancel);
+            }
+        }
+
+        void HideCancelInternal()
+        {
+            onCloseCallback = onCancelCallback;
+            onCancelCallback = null;
+            HideInternal();
+        }
+
+        void ShowConfirmInternal(string title, string message, Action onConfirm, Action onCancel, string confirmLabel, string cancelLabel)
+        {
+            ShowInternal(title, message, AlertType.Info, true, onConfirm, string.IsNullOrEmpty(confirmLabel) ? "Yes" : confirmLabel);
+            onCancelCallback = onCancel;
+            if (cancelButtonText != null) cancelButtonText.text = string.IsNullOrEmpty(cancelLabel) ? "Cancel" : cancelLabel;
+            PositionButtons(true);
         }
 
         void ShowInternal(string title, string message, AlertType type, bool showOkButton, Action onClose, string okLabel)
@@ -301,6 +374,8 @@ namespace NutriMind.Interface
             cardRect.anchorMin = new Vector2(0.5f, 0.5f);
             cardRect.anchorMax = new Vector2(0.5f, 0.5f);
             cardRect.pivot = new Vector2(0.5f, 0.5f);
+            onCancelCallback = null;
+            PositionButtons(false);
             ApplyOkButtonInteractable(true);
 
             TMP_FontAsset bodyFont = FindFredokaFont(false);

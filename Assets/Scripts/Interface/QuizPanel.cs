@@ -22,12 +22,14 @@ namespace NutriMind.Interface
         [Header("Answer colours")]
         [SerializeField] Color correctColor = new Color(0.55f, 0.85f, 0.45f);
         [SerializeField] Color wrongColor = new Color(0.95f, 0.50f, 0.45f);
+        [SerializeField] int maxAttemptsPerQuestion = 2;
 
         public List<QuestionResponse> Responses { get; private set; }
         public int CorrectCount { get; private set; }
 
         IList<QuestionData> questions;
         int index;
+        int attemptsOnCurrent;
         bool answered;
         Color[] normalColors;
 
@@ -60,6 +62,7 @@ namespace NutriMind.Interface
         {
             QuestionData q = questions[index];
             answered = false;
+            attemptsOnCurrent = 0;
 
             progressText.text = "Question " + (index + 1) + " of " + questions.Count;
             questionText.text = q.text;
@@ -71,6 +74,7 @@ namespace NutriMind.Interface
                 optionButtons[i].gameObject.SetActive(hasOption);
                 if (!hasOption) continue;
 
+                optionButtons[i].interactable = true;
                 optionLabels[i].text = ((char)('A' + i)).ToString() + ". " + q.options[i];
                 optionButtons[i].targetGraphic.color = normalColors[i];
             }
@@ -79,10 +83,30 @@ namespace NutriMind.Interface
         void Choose(int chosen)
         {
             if (answered) return;
-            answered = true;
 
             QuestionData q = questions[index];
             bool correct = chosen == q.correctIndex;
+
+            if (!correct)
+            {
+                attemptsOnCurrent++;
+                optionButtons[chosen].targetGraphic.color = wrongColor;
+                optionButtons[chosen].interactable = false;
+
+                int remaining = Mathf.Max(0, maxAttemptsPerQuestion - attemptsOnCurrent);
+                if (remaining > 0)
+                {
+                    SweetAlertPopup.ShowError(
+                        "Not Quite",
+                        $"That's not the right answer. Try again!\n\nRemaining attempts: {remaining}",
+                        null,
+                        "Try Again"
+                    );
+                    return;
+                }
+            }
+
+            answered = true;
             if (correct) CorrectCount++;
 
             Responses.Add(new QuestionResponse
@@ -96,7 +120,6 @@ namespace NutriMind.Interface
             {
                 optionButtons[q.correctIndex].targetGraphic.color = correctColor;
             }
-            if (!correct) optionButtons[chosen].targetGraphic.color = wrongColor;
 
             string fb = !string.IsNullOrEmpty(q.feedback) ? q.feedback : q.explanation;
             string btnLabel = index >= questions.Count - 1 ? "Finish" : "Next";
@@ -105,7 +128,7 @@ namespace NutriMind.Interface
             if (correct)
                 SweetAlertPopup.ShowSuccess("Correct!", fb, Next, btnLabel);
             else
-                SweetAlertPopup.ShowError("Not Quite", fb, Next, btnLabel);
+                SweetAlertPopup.ShowError("Out of Attempts (0 left)", fb, Next, btnLabel);
         }
 
         void Next()

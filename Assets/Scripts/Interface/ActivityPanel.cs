@@ -613,19 +613,20 @@ namespace NutriMind.Interface
             else
             {
                 attempts++;
+                int remaining = Mathf.Max(0, MaxTries - attempts);
                 if (attempts >= MaxTries)
                 {
                     RevealAnswer();
                     solved = true;
-                    SetFeedback("Good try! Here is the correct answer. Take a look, then continue.", false);
+                    SetFeedback("Out of attempts (0 left). Here is the correct answer — take a look, then continue.", false);
                 }
                 else if (step.type == "choose" && total == 1)
                 {
-                    SetFeedback("Not quite. Try another answer.", false);
+                    SetFeedback($"Not quite. Try another answer. (Remaining attempts: {remaining})", false);
                 }
                 else
                 {
-                    SetFeedback(right + " of " + total + " correct. Fix the red cards and try again.", false);
+                    SetFeedback($"{right} of {total} correct. Fix the red cards and try again. (Remaining attempts: {remaining})", false);
                 }
             }
             Refresh();

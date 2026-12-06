@@ -37,6 +37,10 @@ namespace NutriMind.Gameplay
             if (interactLayer >= 0) gameObject.layer = interactLayer;
 
             Transform target = doorPivot != null ? doorPivot : transform;
+            // Disable any door-prefab Animator (e.g. glass_panel_1_with_door) so it doesn't overwrite LeanTween rotation.
+            Animator prefabAnim = target.GetComponentInParent<Animator>();
+            if (prefabAnim != null) prefabAnim.enabled = false;
+
             closedLocalRotation = target.localRotation;
         }
 

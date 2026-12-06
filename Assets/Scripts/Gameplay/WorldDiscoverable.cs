@@ -26,6 +26,10 @@ namespace NutriMind.Gameplay
         [SerializeField] DiscoverableKind kind = DiscoverableKind.Clue;
 
         [Header("Progression & Rewards")]
+        [Tooltip("Which mission (1, 2, or 3) this discoverable belongs to. 0 = auto-detect from parent name (e.g. Mission1_Clues) or all missions.")]
+        [SerializeField] int missionNumber = 0;
+        [Tooltip("Which obstacle stage (1, 2, or 3) must be cleared before this object appears. 0 = auto-assigned by world flow.")]
+        [SerializeField] int requiredObstacleStage = 0;
         [Tooltip("Which checkpoint (1, 2, or 3) this discoverable belongs to. 0 = auto-detect from nearest station.")]
         [SerializeField] int checkpointIndex = 0;
         [Tooltip("Optional: checkpoint index (1-3) that must be unlocked before this item can be collected. 0 = always available.")]
@@ -41,6 +45,7 @@ namespace NutriMind.Gameplay
 
         public bool IsCollected { get; private set; }
         public int CheckpointIndex => checkpointIndex;
+        public int RequiredObstacleStage { get => requiredObstacleStage; set => requiredObstacleStage = value; }
         public string DiscoveryId => discoveryId;
         public string Title => title;
         public string DiscoveryMessage => discoveryMessage;
@@ -142,7 +147,30 @@ namespace NutriMind.Gameplay
             RefreshState();
         }
 
-        public void RefreshState(int activeCheckpointIndex = -1)
+        public bool MatchesCurrentMission()
+        {
+            int effectiveMission = ResolveMissionNumber();
+            if (effectiveMission <= 0 || GameSession.Instance == null) return true;
+            return GameSession.Instance.SelectedMissionNumber == effectiveMission;
+        }
+
+        int ResolveMissionNumber()
+        {
+            if (missionNumber > 0) return missionNumber;
+
+            Transform cur = transform.parent;
+            while (cur != null)
+            {
+                string n = cur.name.ToLowerInvariant();
+                if (n.Contains("mission1") || n.Contains("mission 1") || n.Contains("_m1")) return 1;
+                if (n.Contains("mission2") || n.Contains("mission 2") || n.Contains("_m2")) return 2;
+                if (n.Contains("mission3") || n.Contains("mission 3") || n.Contains("_m3")) return 3;
+                cur = cur.parent;
+            }
+            return 0;
+        }
+
+        public void RefreshState(int clearedObstacleStage = 0)
         {
             string scopedId = GetScopedDiscoveryId();
             if (GameSession.Instance != null && !string.IsNullOrEmpty(scopedId))
@@ -150,14 +178,10 @@ namespace NutriMind.Gameplay
                 IsCollected = GameSession.Instance.HasDiscovery(scopedId);
             }
 
-            bool visible = !(hideAfterCollect && IsCollected);
+            bool obstacleCleared = requiredObstacleStage <= 0 || clearedObstacleStage >= requiredObstacleStage;
 
-            // Show only objects assigned to the currently active checkpoint.
-            if (visible && checkpointIndex > 0 && activeCheckpointIndex >= 0)
-            {
-                visible = (activeCheckpointIndex == checkpointIndex);
-            }
-
+            // Show only when belonging to active mission, its obstacle has been cleared, and not yet collected.
+            bool visible = MatchesCurrentMission() && obstacleCleared && !(hideAfterCollect && IsCollected);
             gameObject.SetActive(visible);
         }
 
