@@ -144,7 +144,8 @@ namespace NutriMind.Gameplay
             {
                 discoveryId = gameObject.name;
             }
-            RefreshState();
+            int stage = WorldController.Instance != null ? WorldController.Instance.ClearedObstacleStage : 0;
+            RefreshState(stage);
         }
 
         public bool MatchesCurrentMission()

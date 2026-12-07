@@ -50,6 +50,8 @@ namespace NutriMind.Gameplay
         readonly List<WorldDiscoverable> discoverables = new List<WorldDiscoverable>();
         readonly List<UnlockableBarrier> barriers = new List<UnlockableBarrier>();
 
+        public int ClearedObstacleStage => clearedObstacleStage;
+
         void Awake()
         {
             Instance = this;
@@ -416,9 +418,7 @@ namespace NutriMind.Gameplay
                 var rend = go.GetComponent<Renderer>();
                 if (rend != null)
                 {
-                    var mat = new Material(rend.sharedMaterial);
-                    mat.color = d.color;
-                    rend.material = mat;
+                    rend.sharedMaterial = PlaygroundBuilder.CreateColoredMaterial(d.color, rend.sharedMaterial);
                 }
 
                 var item = go.AddComponent<WorldDiscoverable>();
@@ -494,21 +494,21 @@ namespace NutriMind.Gameplay
             // Sync obstacle visibility and guide state now that pathGuide is initialized
             RefreshObstacleGroups();
 
-            // 1. Spawn playgrounds first so kids can scatter near each playground
-            var spawnedPlaygrounds = new List<Vector3>();
+            // 1. Spawn playgrounds first so kids can ride and scatter near each playground
+            var spawnedPlaygrounds = new List<GameObject>();
             if (FindObjectsByType<SeesawAnimator>(FindObjectsSortMode.None).Length == 0)
             {
                 spawnedPlaygrounds = SpawnPlaygroundProps();
             }
 
-            // 2. Ambient primitive kids scattered near each playground (16 kids total: 8 per playground)
+            // 2. Ambient primitive kids: 8 per playground (4 riding equipment + 4 wandering nearby)
             if (FindObjectsByType<WanderingKidNPC>(FindObjectsSortMode.None).Length == 0)
             {
                 SpawnAmbientKids(spawnedPlaygrounds);
             }
         }
 
-        void SpawnAmbientKids(List<Vector3> playgroundCenters)
+        void SpawnAmbientKids(List<GameObject> playgrounds)
         {
             Color[] colors = new Color[]
             {
@@ -522,31 +522,67 @@ namespace NutriMind.Gameplay
                 new Color(0.96f, 0.58f, 0.22f),
             };
 
-            var centers = new List<Vector3>(playgroundCenters);
-            if (centers.Count == 0)
-            {
-                if (playgroundPositions != null && playgroundPositions.Length > 0)
-                    centers.AddRange(playgroundPositions);
-                else if (player != null)
-                    centers.Add(player.transform.position);
-                else
-                    centers.Add(Vector3.zero);
-            }
+            if (playgrounds == null || playgrounds.Count == 0) return;
 
-            const int kidsPerPlayground = 8;
             int kidNumber = 0;
-            for (int p = 0; p < centers.Count; p++)
+            for (int p = 0; p < playgrounds.Count; p++)
             {
-                for (int k = 0; k < kidsPerPlayground; k++)
+                GameObject pg = playgrounds[p];
+                if (pg == null) continue;
+
+                // 1) Kid riding the Seesaw (parent to SeesawPivot which has 1,1,1 scale)
+                Transform seesawPivot = pg.transform.Find("Playground_Seesaw/SeesawPivot");
+                Transform seesawSeat = seesawPivot != null ? seesawPivot.Find("SeatLeft") : null;
+                if (seesawPivot != null && seesawSeat != null)
+                {
+                    var kid = SpawnKid(++kidNumber, Vector3.zero, colors[(kidNumber - 1) % colors.Length]);
+                    kid.ConfigureSittingRide(seesawPivot, seesawSeat.localPosition + new Vector3(0f, -0.08f, 0f));
+                }
+
+                // 2) Kid riding the Swing (parent to SwingPivot_0 which has 1,1,1 scale)
+                Transform swingPivot = pg.transform.Find("Playground_SwingSet/SwingPivot_0");
+                Transform swingSeat = swingPivot != null ? swingPivot.Find("Seat") : null;
+                if (swingPivot != null && swingSeat != null)
+                {
+                    var kid = SpawnKid(++kidNumber, Vector3.zero, colors[(kidNumber - 1) % colors.Length]);
+                    kid.ConfigureSittingRide(swingPivot, swingSeat.localPosition + new Vector3(0f, -0.08f, 0f));
+                }
+
+                // 3) Kid riding the Carousel (parent to CarouselSpinner which has 1,1,1 scale)
+                Transform carouselSpinner = pg.transform.Find("Playground_Carousel/CarouselSpinner");
+                Transform carouselSeat = carouselSpinner != null ? carouselSpinner.Find("Seat_0") : null;
+                if (carouselSpinner != null && carouselSeat != null)
+                {
+                    var kid = SpawnKid(++kidNumber, Vector3.zero, colors[(kidNumber - 1) % colors.Length]);
+                    kid.ConfigureSittingRide(carouselSpinner, carouselSeat.localPosition + new Vector3(0f, -0.08f, 0f));
+                }
+
+                // 4) Kid riding the Slide
+                Transform slideTr = pg.transform.Find("Playground_Slide");
+                if (slideTr != null)
+                {
+                    var kid = SpawnKid(++kidNumber, Vector3.zero, colors[(kidNumber - 1) % colors.Length]);
+                    kid.ConfigureSlideRide(slideTr);
+                }
+
+                // Remaining kids (up to 8 per playground) wander and play nearby
+                int remaining = 8 - 4;
+                for (int k = 0; k < remaining; k++)
                 {
                     kidNumber++;
-                    Vector3 pos = FindClearGroundPoint(centers[p], 5.5f, 16f);
-                    var kidGo = new GameObject("AmbientKid_" + kidNumber);
-                    kidGo.transform.position = pos;
-                    var kid = kidGo.AddComponent<WanderingKidNPC>();
-                    kid.ConfigureColor(colors[(kidNumber - 1) % colors.Length]);
+                    Vector3 pos = FindClearGroundPoint(pg.transform.position, 6.5f, 16f);
+                    SpawnKid(kidNumber, pos, colors[(kidNumber - 1) % colors.Length]);
                 }
             }
+        }
+
+        WanderingKidNPC SpawnKid(int index, Vector3 pos, Color shirtColor)
+        {
+            var kidGo = new GameObject("AmbientKid_" + index);
+            kidGo.transform.position = pos;
+            var kid = kidGo.AddComponent<WanderingKidNPC>();
+            kid.ConfigureColor(shirtColor);
+            return kid;
         }
 
         Vector3 FindClearGroundPoint(Vector3 around, float minDist, float maxDist)
@@ -569,9 +605,9 @@ namespace NutriMind.Gameplay
             return around;
         }
 
-        List<Vector3> SpawnPlaygroundProps()
+        List<GameObject> SpawnPlaygroundProps()
         {
-            var spawned = new List<Vector3>();
+            var spawned = new List<GameObject>();
 
             if (playgroundAnchors != null && playgroundAnchors.Length > 0)
             {
@@ -579,8 +615,7 @@ namespace NutriMind.Gameplay
                 {
                     if (playgroundAnchors[i] == null) continue;
                     Vector3 pos = playgroundAnchors[i].position;
-                    PlaygroundBuilder.CreatePlayground(pos, playgroundAnchors[i].eulerAngles.y);
-                    spawned.Add(pos);
+                    spawned.Add(PlaygroundBuilder.CreatePlayground(pos, playgroundAnchors[i].eulerAngles.y));
                 }
                 if (spawned.Count > 0) return spawned;
             }
@@ -590,8 +625,7 @@ namespace NutriMind.Gameplay
                 for (int i = 0; i < playgroundPositions.Length; i++)
                 {
                     Vector3 pos = playgroundPositions[i];
-                    PlaygroundBuilder.CreatePlayground(pos, i % 2 == 0 ? 0f : 20f);
-                    spawned.Add(pos);
+                    spawned.Add(PlaygroundBuilder.CreatePlayground(pos, i % 2 == 0 ? 0f : 20f));
                 }
             }
             return spawned;

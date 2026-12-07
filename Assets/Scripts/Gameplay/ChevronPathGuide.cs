@@ -82,11 +82,12 @@ namespace NutriMind.Gameplay
 
         Material CreateChevronMaterial()
         {
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-            var mat = new Material(shader);
-            mat.color = chevronColor;
+            var mat = PlaygroundBuilder.CreateColoredMaterial(chevronColor);
             mat.EnableKeyword("_EMISSION");
-            mat.SetColor("_EmissionColor", chevronColor * 1.4f);
+            if (mat.HasProperty("_EmissionColor"))
+            {
+                mat.SetColor("_EmissionColor", chevronColor * 1.4f);
+            }
             return mat;
         }
 

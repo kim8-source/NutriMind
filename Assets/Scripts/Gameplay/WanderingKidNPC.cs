@@ -29,6 +29,11 @@ namespace NutriMind.Gameplay
         Transform rightLeg;
         Transform bodyRoot;
 
+        bool isRidingSeat;
+        bool isSliding;
+        Transform slideRoot;
+        float slideTimer;
+
         void Awake()
         {
             homePos = transform.position;
@@ -42,6 +47,38 @@ namespace NutriMind.Gameplay
         public void ConfigureColor(Color color)
         {
             shirtColor = color;
+            Transform torso = transform.Find("KidVisual/Torso");
+            if (torso != null)
+            {
+                var rend = torso.GetComponent<Renderer>();
+                if (rend != null)
+                {
+                    rend.sharedMaterial = PlaygroundBuilder.CreateColoredMaterial(color, rend.sharedMaterial);
+                }
+            }
+        }
+
+        public void ConfigureSittingRide(Transform seat, Vector3 localOffset)
+        {
+            isRidingSeat = true;
+            isSliding = false;
+            transform.SetParent(seat, false);
+            transform.localPosition = localOffset;
+            transform.localRotation = Quaternion.identity;
+
+            if (leftLeg != null) leftLeg.localRotation = Quaternion.Euler(-75f, 0f, 0f);
+            if (rightLeg != null) rightLeg.localRotation = Quaternion.Euler(-75f, 0f, 0f);
+            if (leftArm != null) leftArm.localRotation = Quaternion.Euler(-35f, 0f, 0f);
+            if (rightArm != null) rightArm.localRotation = Quaternion.Euler(-35f, 0f, 0f);
+        }
+
+        public void ConfigureSlideRide(Transform slide)
+        {
+            isSliding = true;
+            isRidingSeat = false;
+            slideRoot = slide;
+            slideTimer = Random.Range(0f, 4f);
+            transform.SetParent(slideRoot, false);
         }
 
         void BuildPrimitiveKid()
@@ -86,9 +123,7 @@ namespace NutriMind.Gameplay
             var rend = go.GetComponent<Renderer>();
             if (rend != null)
             {
-                var mat = new Material(rend.sharedMaterial);
-                mat.color = color;
-                rend.material = mat;
+                rend.sharedMaterial = PlaygroundBuilder.CreateColoredMaterial(color, rend.sharedMaterial);
             }
             return go;
         }
@@ -145,6 +180,17 @@ namespace NutriMind.Gameplay
 
         void Update()
         {
+            if (isRidingSeat)
+            {
+                return;
+            }
+
+            if (isSliding && slideRoot != null)
+            {
+                UpdateSlideRide();
+                return;
+            }
+
             if (isWaiting)
             {
                 AnimateLimbs(false);
@@ -191,6 +237,36 @@ namespace NutriMind.Gameplay
             transform.rotation = Quaternion.Slerp(transform.rotation, look, 1f - Mathf.Exp(-turnSpeed * Time.deltaTime));
 
             AnimateLimbs(true);
+        }
+
+        void UpdateSlideRide()
+        {
+            // 0..1.5s: sit at top, 1.5..3.0s: slide down chute, 3.0..4.5s: wait at bottom before climbing back
+            slideTimer = Mathf.Repeat(slideTimer + Time.deltaTime, 4.5f);
+            Vector3 topPos = new Vector3(0f, 1.82f, -0.35f);
+            Vector3 bottomPos = new Vector3(0f, 0.16f, 1.75f);
+
+            if (slideTimer < 1.2f)
+            {
+                transform.localPosition = topPos;
+                transform.localRotation = Quaternion.identity;
+            }
+            else if (slideTimer < 2.8f)
+            {
+                float t = (slideTimer - 1.2f) / 1.6f;
+                transform.localPosition = Vector3.Lerp(topPos, bottomPos, t * t);
+                transform.localRotation = Quaternion.Euler(22f, 0f, 0f);
+            }
+            else
+            {
+                transform.localPosition = bottomPos;
+                transform.localRotation = Quaternion.identity;
+            }
+
+            if (leftLeg != null) leftLeg.localRotation = Quaternion.Euler(-70f, 0f, 0f);
+            if (rightLeg != null) rightLeg.localRotation = Quaternion.Euler(-70f, 0f, 0f);
+            if (leftArm != null) leftArm.localRotation = Quaternion.Euler(-45f, 0f, 0f);
+            if (rightArm != null) rightArm.localRotation = Quaternion.Euler(-45f, 0f, 0f);
         }
 
         void AnimateLimbs(bool moving)

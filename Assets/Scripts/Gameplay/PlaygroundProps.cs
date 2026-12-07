@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace NutriMind.Gameplay
 {
@@ -279,11 +280,38 @@ namespace NutriMind.Gameplay
             var rend = go.GetComponent<Renderer>();
             if (rend != null)
             {
-                var mat = new Material(rend.sharedMaterial);
-                mat.color = color;
-                rend.material = mat;
+                rend.sharedMaterial = CreateColoredMaterial(color, rend.sharedMaterial);
             }
             return go;
+        }
+
+        static Material s_BaseUrpMat;
+
+        /// <summary>
+        /// Creates a mobile-safe URP material from Assets/Resources/Materials/RuntimeColorMat
+        /// so procedural objects never turn pink on Android/iOS builds.
+        /// </summary>
+        public static Material CreateColoredMaterial(Color color, Material fallback = null)
+        {
+            if (s_BaseUrpMat == null)
+            {
+                s_BaseUrpMat = Resources.Load<Material>("Materials/RuntimeColorMat");
+            }
+
+            Material baseMat = s_BaseUrpMat;
+            if (baseMat == null && GraphicsSettings.currentRenderPipeline != null)
+            {
+                baseMat = GraphicsSettings.currentRenderPipeline.defaultMaterial;
+            }
+            if (baseMat == null) baseMat = fallback;
+
+            Material mat = baseMat != null
+                ? new Material(baseMat)
+                : new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
+
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", color);
+            mat.color = color;
+            return mat;
         }
     }
 }
