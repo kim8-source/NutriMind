@@ -113,7 +113,10 @@ namespace NutriMind.Interface
             {
                 questionId = q.id,
                 selectedIndex = chosen,
-                correct = correct
+                correct = correct,
+                questionText = q.text,
+                selectedAnswer = OptionText(q, chosen),
+                correctAnswer = OptionText(q, q.correctIndex)
             });
 
             if (q.correctIndex >= 0 && q.correctIndex < optionButtons.Length)
@@ -136,6 +139,11 @@ namespace NutriMind.Interface
             index++;
             if (index >= questions.Count) Close();
             else ShowQuestion();
+        }
+
+        static string OptionText(QuestionData q, int optionIndex)
+        {
+            return q.options != null && optionIndex >= 0 && optionIndex < q.options.Length ? q.options[optionIndex] : "";
         }
     }
 }

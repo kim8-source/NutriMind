@@ -97,6 +97,13 @@ namespace NutriMind.Network
             return Send("POST", "/sync", studentSaveJson, done, ApiSession.Token);
         }
 
+        // GET /leaderboard : the learner ranked against their classmates. Success body: LeaderboardResponse.
+        // 403 when an administrator turned the leaderboard off for learners.
+        public static IEnumerator GetLeaderboard(Action<ApiResult> done)
+        {
+            return Send("GET", "/leaderboard", null, done, ApiSession.Token);
+        }
+
         // ---------- The one place requests are actually sent ----------
 
         static IEnumerator Send(string method, string path, string json, Action<ApiResult> done, string token)

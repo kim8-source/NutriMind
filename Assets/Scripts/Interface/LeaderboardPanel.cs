@@ -13,6 +13,7 @@ namespace NutriMind.Interface
     public class LeaderboardPanel : MonoBehaviour
     {
         static LeaderboardPanel s_Instance;
+        static int s_RequestCount;
 
         CanvasGroup backdropGroup;
         RectTransform cardRect;
@@ -176,7 +177,14 @@ namespace NutriMind.Interface
 
         void ShowInternal()
         {
-            LeaderboardService.GetLeaderboard(RenderEntries);
+            // Only the answer to the latest request is shown, in case the panel is reopened while one is loading.
+            int request = ++s_RequestCount;
+            RenderEntries(new List<LeaderboardEntry>(), "Loading the leaderboard...");
+            LeaderboardService.GetLeaderboard((entries, notice) =>
+            {
+                if (this == null || request != s_RequestCount) return;
+                RenderEntries(entries, notice);
+            });
             gameObject.SetActive(true);
 
             LeanTween.cancel(backdropGroup.gameObject);
@@ -203,17 +211,34 @@ namespace NutriMind.Interface
                 .setOnComplete(() => { if (gameObject != null) gameObject.SetActive(false); });
         }
 
-        void RenderEntries(List<LeaderboardEntry> entries)
+        void RenderEntries(List<LeaderboardEntry> entries, string notice)
         {
             for (int i = listContent.childCount - 1; i >= 0; i--)
             {
                 Destroy(listContent.GetChild(i).gameObject);
             }
 
+            if (!string.IsNullOrEmpty(notice)) CreateNotice(notice);
+
             for (int i = 0; i < entries.Count; i++)
             {
-                CreateRow(i + 1, entries[i]);
+                // The server's rank lets tied learners share a number; local entries fall back to their position.
+                CreateRow(entries[i].rank > 0 ? entries[i].rank : i + 1, entries[i]);
             }
+        }
+
+        void CreateNotice(string message)
+        {
+            var noticeGo = new GameObject("Notice", typeof(RectTransform), typeof(TextMeshProUGUI));
+            noticeGo.transform.SetParent(listContent, false);
+            noticeGo.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 64f);
+            var noticeTxt = noticeGo.GetComponent<TextMeshProUGUI>();
+            if (bodyFont != null) noticeTxt.font = bodyFont;
+            noticeTxt.text = message;
+            noticeTxt.fontSize = 22f;
+            noticeTxt.color = new Color32(100, 116, 139, 255);
+            noticeTxt.alignment = TextAlignmentOptions.Center;
+            noticeTxt.enableWordWrapping = true;
         }
 
         void CreateRow(int rank, LeaderboardEntry entry)
@@ -250,7 +275,8 @@ namespace NutriMind.Interface
             nameRt.offsetMax = Vector2.zero;
             var nameTxt = nameGo.GetComponent<TextMeshProUGUI>();
             if (bodyFont != null) nameTxt.font = bodyFont;
-            nameTxt.text = $"{entry.displayName}\n<size=20><color=#64748B>Lv.{entry.level} {entry.rankTitle} • Grade {entry.grade}</color></size>";
+            string gradeLabel = entry.grade > 0 ? $" • Grade {entry.grade}" : "";
+            nameTxt.text = $"{entry.displayName}\n<size=20><color=#64748B>Lv.{entry.level} {entry.rankTitle}{gradeLabel}</color></size>";
             nameTxt.fontSize = 26f;
             nameTxt.color = new Color32(30, 41, 59, 255);
             nameTxt.alignment = TextAlignmentOptions.MidlineLeft;

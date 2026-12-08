@@ -11,6 +11,24 @@ namespace NutriMind.Data
         public string questionId;
         public int selectedIndex;
         public bool correct;
+
+        // The texts the learner saw, uploaded so teachers can read on the web which questions were missed
+        // (the questions themselves only exist in the game's content files). Empty in saves made before this.
+        public string questionText;
+        public string selectedAnswer;
+        public string correctAnswer;
+    }
+
+    // One "Test the Mind" challenge (MindChallengePanel). The progress sync uploads it, and once the server lists
+    // its runId as stored, a finished run is dropped from the save. runId keeps the server from counting it twice.
+    [Serializable]
+    public class MindChallengeRunRecord
+    {
+        public string runId;
+        public int correctCount;
+        public int wrongCount;
+        public string playedAt;      // ISO 8601 (UTC), when the run started
+        public bool finished;        // a finished run never changes again, so it is safe to drop once stored
     }
 
     [Serializable]
@@ -74,6 +92,7 @@ namespace NutriMind.Data
         public List<string> collectedRewards = new List<string>();
         public List<MissionProgress> missions = new List<MissionProgress>();
         public List<QuizAttemptRecord> quizHistory = new List<QuizAttemptRecord>();
+        public List<MindChallengeRunRecord> mindChallengeRuns = new List<MindChallengeRunRecord>();
         public int totalQuizzesTaken;
         public int totalQuizzesPassed;
         public int highestQuizScore;

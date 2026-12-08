@@ -87,6 +87,14 @@ namespace NutriMind.Network
     {
         public ProfileData data;
         public SyncIgnoredData ignored;
+        public SyncStoredData stored;  // null from a server that does not store mind challenge runs yet
+    }
+
+    // What the server now holds and the game may drop from its save.
+    [Serializable]
+    public class SyncStoredData
+    {
+        public List<string> mind_challenge_runs = new List<string>();
     }
 
     // What the server could not match. Admins fix these on the web (Missions > "Game mission ID", Rewards > name).
@@ -95,6 +103,36 @@ namespace NutriMind.Network
     {
         public List<string> missions = new List<string>();
         public List<string> rewards = new List<string>();
+    }
+
+    // ---------- Leaderboard ----------
+    // Backend: web/NutriMind/app/Http/Controllers/Game/LeaderboardController.php
+    // The learner and the classmates who share an open classroom with them, ranked by total points.
+
+    [Serializable]
+    public class LeaderboardResponse
+    {
+        public List<LeaderboardRowData> data = new List<LeaderboardRowData>(); // the top 50, best first
+        public LeaderboardMetaData meta;
+    }
+
+    [Serializable]
+    public class LeaderboardMetaData
+    {
+        public LeaderboardRowData me;  // the learner's own row, also when they are below the top 50
+        public int total;              // how many learners are on the whole board
+    }
+
+    [Serializable]
+    public class LeaderboardRowData
+    {
+        public int rank;               // tied learners share a rank (1, 1, 3)
+        public int id;
+        public string name;
+        public int grade;              // 0 when the server does not know the grade
+        public int points;
+        public int level;
+        public bool is_current_user;
     }
 
     // ---------- Quizzes (teachers' quizzes) ----------

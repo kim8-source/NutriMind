@@ -213,6 +213,52 @@ namespace NutriMind.Core
         /// <summary>
         /// Adds or subtracts points from a NutriMind Mind Challenge (clamped at 0 minimum).
         /// </summary>
+        // Starts a "Test the Mind" run in the save; any earlier run is finished. The progress sync uploads the run
+        // so the server can count its points (the server works them out from the counts).
+        public void BeginMindChallengeRun()
+        {
+            if (Save == null) return;
+            if (Save.mindChallengeRuns == null) Save.mindChallengeRuns = new List<MindChallengeRunRecord>();
+
+            FinishMindChallengeRuns();
+            Save.mindChallengeRuns.Add(new MindChallengeRunRecord
+            {
+                runId = Guid.NewGuid().ToString("N"),
+                playedAt = DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", System.Globalization.CultureInfo.InvariantCulture)
+            });
+            Commit();
+        }
+
+        // Counts one answer of the current run and applies its points; returns the points actually applied.
+        public int RecordMindChallengeAnswer(bool correct, int delta)
+        {
+            if (Save == null) return 0;
+            if (Save.mindChallengeRuns == null || Save.mindChallengeRuns.Count == 0 ||
+                Save.mindChallengeRuns[Save.mindChallengeRuns.Count - 1].finished)
+            {
+                BeginMindChallengeRun();
+            }
+
+            MindChallengeRunRecord run = Save.mindChallengeRuns[Save.mindChallengeRuns.Count - 1];
+            if (correct) run.correctCount++;
+            else run.wrongCount++;
+
+            return AddMindChallengePoints(delta);
+        }
+
+        // Marks the current run as finished once its last question is answered.
+        public void EndMindChallengeRun()
+        {
+            if (Save == null || Save.mindChallengeRuns == null) return;
+            FinishMindChallengeRuns();
+            Commit();
+        }
+
+        void FinishMindChallengeRuns()
+        {
+            for (int i = 0; i < Save.mindChallengeRuns.Count; i++) Save.mindChallengeRuns[i].finished = true;
+        }
+
         public int AddMindChallengePoints(int delta)
         {
             if (Save == null) return 0;

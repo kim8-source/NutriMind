@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using NutriMind.Core;
 using NutriMind.Data;
@@ -94,6 +95,7 @@ namespace NutriMind.Network
             // If the learner keeps playing while the upload is on its way, the save changes again and must stay
             // marked as unsent; comparing the save time tells us whether that happened.
             string savedAtWhenSent = save.lastSavedAt;
+            HashSet<string> finishedRunsWhenSent = FinishedMindChallengeRunIds(save);
             string json = JsonUtility.ToJson(save);
 
             ApiResult result = null;
@@ -104,6 +106,7 @@ namespace NutriMind.Network
                 LastError = null;
                 SyncResponse response = result.Parse<SyncResponse>();
 
+                DropStoredMindChallengeRuns(save, response.stored, finishedRunsWhenSent);
                 if (save.lastSavedAt == savedAtWhenSent) SaveSystem.MarkSynced(save);
                 PublishProfile(response.data);
 
@@ -129,6 +132,31 @@ namespace NutriMind.Network
             }
 
             IsSyncing = false;
+        }
+
+        static HashSet<string> FinishedMindChallengeRunIds(StudentSave save)
+        {
+            var ids = new HashSet<string>();
+            if (save.mindChallengeRuns == null) return ids;
+            for (int i = 0; i < save.mindChallengeRuns.Count; i++)
+            {
+                MindChallengeRunRecord run = save.mindChallengeRuns[i];
+                if (run != null && run.finished) ids.Add(run.runId);
+            }
+            return ids;
+        }
+
+        // Removes the "Test the Mind" runs the server says it stored, so the save does not grow forever. Only runs
+        // that were already finished when the upload was sent go (the server then holds their final counts), and
+        // only listed ones: an older server that ignores runs lists none, so nothing is lost.
+        static void DropStoredMindChallengeRuns(StudentSave save, SyncStoredData stored, HashSet<string> finishedWhenSent)
+        {
+            if (save.mindChallengeRuns == null || stored == null || stored.mind_challenge_runs == null ||
+                stored.mind_challenge_runs.Count == 0) return;
+
+            var storedIds = new HashSet<string>(stored.mind_challenge_runs);
+            save.mindChallengeRuns.RemoveAll(run =>
+                run == null || (finishedWhenSent.Contains(run.runId) && storedIds.Contains(run.runId)));
         }
     }
 }

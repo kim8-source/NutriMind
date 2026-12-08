@@ -248,6 +248,7 @@ namespace NutriMind.Interface
             currentIndex = 0;
             correctCount = 0;
             netPoints = 0;
+            if (GameSession.Instance != null) GameSession.Instance.BeginMindChallengeRun();
             gameObject.SetActive(true);
 
             LeanTween.cancel(backdropGroup.gameObject);
@@ -290,7 +291,7 @@ namespace NutriMind.Interface
             if (isCorrect) correctCount++;
 
             int applied = GameSession.Instance != null
-                ? GameSession.Instance.AddMindChallengePoints(delta)
+                ? GameSession.Instance.RecordMindChallengeAnswer(isCorrect, delta)
                 : delta;
             netPoints += applied;
 
@@ -314,6 +315,7 @@ namespace NutriMind.Interface
             }
 
             gameObject.SetActive(false);
+            if (GameSession.Instance != null) GameSession.Instance.EndMindChallengeRun();
             string netStr = netPoints >= 0 ? $"+{netPoints}" : netPoints.ToString();
             string summary = $"Score: {correctCount} / {runQuestions.Count}\nNet Points: {netStr} PTS";
             if (netPoints >= 0)
