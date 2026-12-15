@@ -24,7 +24,7 @@ namespace NutriMind.Interface
         static MindChallengePanel s_Instance;
 
         const int RewardPerCorrect = 5;
-        const int PenaltyPerWrong = 3;
+        const int PenaltyPerWrong = 2;
         const int QuestionsPerRun = 3;
 
         CanvasGroup backdropGroup;

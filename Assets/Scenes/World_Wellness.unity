@@ -5670,6 +5670,11 @@ MonoBehaviour:
   - {fileID: 76289937}
   - {fileID: 1066646212}
   flow: {fileID: 480449884}
+  obstacleStageGroups: []
+  playgroundPositions:
+  - {x: 90, y: 1.6, z: 40}
+  - {x: 7, y: 1.6, z: 50}
+  playgroundAnchors: []
   hud: {fileID: 729409151}
   introPanel: {fileID: 729409150}
   finalChallengePanel: {fileID: 729409149}
@@ -16312,6 +16317,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3672431072675242493, guid: e47435f244e965f4a91ef0a434efe63d, type: 3}
   m_PrefabInstance: {fileID: 1282733146}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1282909840
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 5593924542626399945, guid: 637bc2b4e582dce46af0348373515e33, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 72.76107
+      objectReference: {fileID: 0}
+    - target: {fileID: 5593924542626399945, guid: 637bc2b4e582dce46af0348373515e33, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.744
+      objectReference: {fileID: 0}
+    - target: {fileID: 5593924542626399945, guid: 637bc2b4e582dce46af0348373515e33, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 41.97056
+      objectReference: {fileID: 0}
+    - target: {fileID: 5593924542626399945, guid: 637bc2b4e582dce46af0348373515e33, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5593924542626399945, guid: 637bc2b4e582dce46af0348373515e33, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5593924542626399945, guid: 637bc2b4e582dce46af0348373515e33, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5593924542626399945, guid: 637bc2b4e582dce46af0348373515e33, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5593924542626399945, guid: 637bc2b4e582dce46af0348373515e33, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5593924542626399945, guid: 637bc2b4e582dce46af0348373515e33, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5593924542626399945, guid: 637bc2b4e582dce46af0348373515e33, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6762514468201045914, guid: 637bc2b4e582dce46af0348373515e33, type: 3}
+      propertyPath: m_Name
+      value: WaterLily_Flower_Opened
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 637bc2b4e582dce46af0348373515e33, type: 3}
 --- !u!1001 &1283043328
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -26059,9 +26121,13 @@ MonoBehaviour:
   title: Hidden Clue
   discoveryMessage: You found a clue that helps piece the story together!
   kind: 0
+  missionNumber: 0
+  requiredObstacleStage: 0
+  checkpointIndex: 0
   requireCheckpointUnlocked: 0
   bonusPoints: 5
   hideAfterCollect: 1
+  perMission: 1
   bobAndSpin: 1
   visualTarget: {fileID: 1965317424}
 --- !u!135 &1965317427
@@ -26930,9 +26996,13 @@ MonoBehaviour:
   title: Hidden Clue
   discoveryMessage: You found a clue that helps piece the story together!
   kind: 3
+  missionNumber: 0
+  requiredObstacleStage: 0
+  checkpointIndex: 0
   requireCheckpointUnlocked: 0
   bonusPoints: 5
   hideAfterCollect: 1
+  perMission: 1
   bobAndSpin: 1
   visualTarget: {fileID: 2014102621}
 --- !u!135 &2014102624
@@ -28655,9 +28725,13 @@ MonoBehaviour:
   title: Hidden Clue
   discoveryMessage: You found a clue that helps piece the story together!
   kind: 1
+  missionNumber: 0
+  requiredObstacleStage: 0
+  checkpointIndex: 0
   requireCheckpointUnlocked: 0
   bonusPoints: 5
   hideAfterCollect: 1
+  perMission: 1
   bobAndSpin: 1
   visualTarget: {fileID: 2135068842}
 --- !u!1 &2136272356
@@ -28888,3 +28962,4 @@ SceneRoots:
   - {fileID: 1356790159}
   - {fileID: 146607793}
   - {fileID: 729409145}
+  - {fileID: 1282909840}

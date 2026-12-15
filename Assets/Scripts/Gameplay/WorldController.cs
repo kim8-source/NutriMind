@@ -698,7 +698,7 @@ namespace NutriMind.Gameplay
             stepDone = false;
             SweetAlertPopup.ShowInfo(
                 "Mind Challenges (3/3)",
-                "Look for the purple NutriMind Challenge cube! Answer randomized questions to earn +5 bonus points — but watch out, wrong answers subtract -3 points!",
+                "Look for the purple NutriMind Challenge cube! Answer randomized questions to earn +5 bonus points — but watch out, wrong answers subtract -2 points!",
                 true,
                 () => stepDone = true,
                 "Got It!"
