@@ -216,6 +216,7 @@ namespace NutriMind.Gameplay
             go.transform.SetParent(transform, false);
             go.transform.localPosition = new Vector3(0f, 0.08f, 0f);
             puddleBubbles = go.AddComponent<ParticleSystem>();
+            puddleBubbles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
             var main = puddleBubbles.main;
             main.loop = true;
@@ -322,6 +323,7 @@ namespace NutriMind.Gameplay
             var puffGo = new GameObject("BounceWind_VFX");
             puffGo.transform.SetParent(transform, false);
             ballBounceWind = puffGo.AddComponent<ParticleSystem>();
+            ballBounceWind.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
             var main = ballBounceWind.main;
             main.loop = false;
@@ -373,6 +375,7 @@ namespace NutriMind.Gameplay
             go.transform.SetParent(transform, false);
             go.transform.localPosition = new Vector3(0f, -0.25f, 0f);
             rockResidueVfx = go.AddComponent<ParticleSystem>();
+            rockResidueVfx.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
             var main = rockResidueVfx.main;
             main.loop = true;
@@ -416,6 +419,7 @@ namespace NutriMind.Gameplay
             var go = new GameObject("FallSmoke_VFX");
             go.transform.SetParent(transform, false);
             fallSmokeVfx = go.AddComponent<ParticleSystem>();
+            fallSmokeVfx.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
             var main = fallSmokeVfx.main;
             main.loop = false;

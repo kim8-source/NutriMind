@@ -113,6 +113,7 @@ namespace NutriMind.Gameplay
             var go = new GameObject("ZapSparks_VFX");
             go.transform.SetParent(transform, false);
             sparkParticles = go.AddComponent<ParticleSystem>();
+            sparkParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
             var main = sparkParticles.main;
             main.loop = true;
