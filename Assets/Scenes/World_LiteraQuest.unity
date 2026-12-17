@@ -3236,8 +3236,8 @@ Transform:
   m_GameObject: {fileID: 57471799}
   serializedVersion: 2
   m_LocalRotation: {x: -0.25170335, y: -0, z: -0, w: 0.96780443}
-  m_LocalPosition: {x: 5.945, y: -1.296, z: -4.579}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
+  m_LocalPosition: {x: 11.889999, y: -2.592, z: -9.158}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1085559971}
@@ -3264,7 +3264,7 @@ SphereCollider:
   m_Enabled: 1
   serializedVersion: 3
   m_Radius: 1.5
-  m_Center: {x: 0, y: -0.036500692, z: -0.013241572}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &57471802
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3281,10 +3281,10 @@ MonoBehaviour:
   title: Hidden Clue
   discoveryMessage: You found a clue that helps piece the story together!
   kind: 2
-  missionNumber: 0
-  requiredObstacleStage: 0
-  checkpointIndex: 0
-  requireCheckpointUnlocked: 0
+  missionNumber: 1
+  requiredObstacleStage: 3
+  checkpointIndex: 3
+  requireCheckpointUnlocked: 2
   bonusPoints: 5
   hideAfterCollect: 1
   perMission: 1
@@ -14151,15 +14151,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3137976354966902745, guid: 697de526dc5d24e418a0eb2ea4775a8d, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 3137976354966902745, guid: 697de526dc5d24e418a0eb2ea4775a8d, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 3137976354966902745, guid: 697de526dc5d24e418a0eb2ea4775a8d, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 3137976354966902745, guid: 697de526dc5d24e418a0eb2ea4775a8d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -14167,7 +14167,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3137976354966902745, guid: 697de526dc5d24e418a0eb2ea4775a8d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.009
+      value: 0.045000076
       objectReference: {fileID: 0}
     - target: {fileID: 3137976354966902745, guid: 697de526dc5d24e418a0eb2ea4775a8d, type: 3}
       propertyPath: m_LocalPosition.z
@@ -14238,9 +14238,9 @@ MonoBehaviour:
   title: Hidden Clue
   discoveryMessage: You found a clue that helps piece the story together!
   kind: 0
-  missionNumber: 0
-  requiredObstacleStage: 0
-  checkpointIndex: 0
+  missionNumber: 2
+  requiredObstacleStage: 1
+  checkpointIndex: 1
   requireCheckpointUnlocked: 0
   bonusPoints: 5
   hideAfterCollect: 1
@@ -14266,8 +14266,8 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 1.5
-  m_Center: {x: -0.116804145, y: -0.000000003528498, z: 0.0031851886}
+  m_Radius: 1
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &248574219
 GameObject:
   m_ObjectHideFlags: 0
@@ -14452,27 +14452,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4875696007443450, guid: 96b58236b5b44c848975ddea646f8ead, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.5999999
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 4875696007443450, guid: 96b58236b5b44c848975ddea646f8ead, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.6
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 4875696007443450, guid: 96b58236b5b44c848975ddea646f8ead, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.6
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 4875696007443450, guid: 96b58236b5b44c848975ddea646f8ead, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 14.017999
+      value: 70.09
       objectReference: {fileID: 0}
     - target: {fileID: 4875696007443450, guid: 96b58236b5b44c848975ddea646f8ead, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.526
+      value: -2.63
       objectReference: {fileID: 0}
     - target: {fileID: 4875696007443450, guid: 96b58236b5b44c848975ddea646f8ead, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -4.221
+      value: -21.105003
       objectReference: {fileID: 0}
     - target: {fileID: 4875696007443450, guid: 96b58236b5b44c848975ddea646f8ead, type: 3}
       propertyPath: m_LocalRotation.w
@@ -14539,10 +14539,10 @@ MonoBehaviour:
   title: Hidden Clue
   discoveryMessage: You found a clue that helps piece the story together!
   kind: 0
-  missionNumber: 0
-  requiredObstacleStage: 0
-  checkpointIndex: 0
-  requireCheckpointUnlocked: 0
+  missionNumber: 2
+  requiredObstacleStage: 2
+  checkpointIndex: 2
+  requireCheckpointUnlocked: 1
   bonusPoints: 5
   hideAfterCollect: 1
   perMission: 1
@@ -14567,8 +14567,8 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 1.5
-  m_Center: {x: -0.116804145, y: -0.000000003528498, z: 0.0031851886}
+  m_Radius: 1
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &254528410
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -24998,31 +24998,31 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7705214584934938294, guid: 6c3c8dc4e3a29c244af02521a777786b, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.23333338
+      value: 0.70000005
       objectReference: {fileID: 0}
     - target: {fileID: 7705214584934938294, guid: 6c3c8dc4e3a29c244af02521a777786b, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.23333332
+      value: 0.69999987
       objectReference: {fileID: 0}
     - target: {fileID: 7705214584934938294, guid: 6c3c8dc4e3a29c244af02521a777786b, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.23333335
+      value: 0.70000005
       objectReference: {fileID: 0}
     - target: {fileID: 7705214584934938294, guid: 6c3c8dc4e3a29c244af02521a777786b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -16.833334
+      value: -50.5
       objectReference: {fileID: 0}
     - target: {fileID: 7705214584934938294, guid: 6c3c8dc4e3a29c244af02521a777786b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.6071551
+      value: 4.8214655
       objectReference: {fileID: 0}
     - target: {fileID: 7705214584934938294, guid: 6c3c8dc4e3a29c244af02521a777786b, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -11.926387
+      value: -35.77916
       objectReference: {fileID: 0}
     - target: {fileID: 7705214584934938294, guid: 6c3c8dc4e3a29c244af02521a777786b, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.47537774
+      value: 0.47537777
       objectReference: {fileID: 0}
     - target: {fileID: 7705214584934938294, guid: 6c3c8dc4e3a29c244af02521a777786b, type: 3}
       propertyPath: m_LocalRotation.x
@@ -25055,6 +25055,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7036236133407452172, guid: 6c3c8dc4e3a29c244af02521a777786b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 457398892}
+    - targetCorrespondingSourceObject: {fileID: 7036236133407452172, guid: 6c3c8dc4e3a29c244af02521a777786b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 457398893}
   m_SourcePrefab: {fileID: 100100000, guid: 6c3c8dc4e3a29c244af02521a777786b, type: 3}
 --- !u!4 &457398890 stripped
 Transform:
@@ -25082,15 +25085,36 @@ MonoBehaviour:
   title: Hidden Clue
   discoveryMessage: You found a clue that helps piece the story together!
   kind: 2
-  missionNumber: 0
-  requiredObstacleStage: 0
-  checkpointIndex: 0
-  requireCheckpointUnlocked: 0
+  missionNumber: 3
+  requiredObstacleStage: 3
+  checkpointIndex: 3
+  requireCheckpointUnlocked: 2
   bonusPoints: 5
   hideAfterCollect: 1
   perMission: 1
   bobAndSpin: 1
   visualTarget: {fileID: 0}
+--- !u!135 &457398893
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 457398891}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 3
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &458499716
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -27042,13 +27066,13 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0.060981404, y: -0, z: -0, w: 0.9981389}
   m_LocalPosition: {x: 75.5, y: 1.87, z: 33.14}
-  m_LocalScale: {x: 3, y: 3, z: 3}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1139945736}
   - {fileID: 1842228975}
   - {fileID: 457398890}
-  m_Father: {fileID: 871658780}
+  m_Father: {fileID: 2119833438}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &503606113
 PrefabInstance:
@@ -28993,27 +29017,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4875696007443450, guid: 96b58236b5b44c848975ddea646f8ead, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 4875696007443450, guid: 96b58236b5b44c848975ddea646f8ead, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 4875696007443450, guid: 96b58236b5b44c848975ddea646f8ead, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 4875696007443450, guid: 96b58236b5b44c848975ddea646f8ead, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -11
+      value: -22
       objectReference: {fileID: 0}
     - target: {fileID: 4875696007443450, guid: 96b58236b5b44c848975ddea646f8ead, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -3.716
+      value: -7.432
       objectReference: {fileID: 0}
     - target: {fileID: 4875696007443450, guid: 96b58236b5b44c848975ddea646f8ead, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -6.835
+      value: -13.67
       objectReference: {fileID: 0}
     - target: {fileID: 4875696007443450, guid: 96b58236b5b44c848975ddea646f8ead, type: 3}
       propertyPath: m_LocalRotation.w
@@ -31937,13 +31961,13 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0.25170335, y: -0, z: -0, w: 0.96780443}
   m_LocalPosition: {x: 64.22, y: 1.65, z: 17.01}
-  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1479738263}
   - {fileID: 663714884}
   - {fileID: 57471800}
-  m_Father: {fileID: 871658780}
+  m_Father: {fileID: 2119833438}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &621797008
 PrefabInstance:
@@ -34399,10 +34423,10 @@ MonoBehaviour:
   title: Hidden Clue
   discoveryMessage: You found a clue that helps piece the story together!
   kind: 0
-  missionNumber: 0
-  requiredObstacleStage: 0
-  checkpointIndex: 0
-  requireCheckpointUnlocked: 0
+  missionNumber: 1
+  requiredObstacleStage: 2
+  checkpointIndex: 2
+  requireCheckpointUnlocked: 1
   bonusPoints: 5
   hideAfterCollect: 1
   perMission: 1
@@ -34428,7 +34452,7 @@ SphereCollider:
   m_Enabled: 1
   serializedVersion: 3
   m_Radius: 1.5
-  m_Center: {x: 0, y: -0.036500692, z: -0.013241572}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &663940740
 GameObject:
   m_ObjectHideFlags: 0
@@ -39644,27 +39668,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6691049522514878021, guid: 6957c1e751c6b6b449da7f59093e1b59, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.3
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 6691049522514878021, guid: 6957c1e751c6b6b449da7f59093e1b59, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.3
+      value: 1.5000001
       objectReference: {fileID: 0}
     - target: {fileID: 6691049522514878021, guid: 6957c1e751c6b6b449da7f59093e1b59, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.29999998
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 6691049522514878021, guid: 6957c1e751c6b6b449da7f59093e1b59, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 14.27
+      value: 71.350006
       objectReference: {fileID: 0}
     - target: {fileID: 6691049522514878021, guid: 6957c1e751c6b6b449da7f59093e1b59, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.286
+      value: -1.4300001
       objectReference: {fileID: 0}
     - target: {fileID: 6691049522514878021, guid: 6957c1e751c6b6b449da7f59093e1b59, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -11.19
+      value: -55.949997
       objectReference: {fileID: 0}
     - target: {fileID: 6691049522514878021, guid: 6957c1e751c6b6b449da7f59093e1b59, type: 3}
       propertyPath: m_LocalRotation.w
@@ -39731,10 +39755,10 @@ MonoBehaviour:
   title: Hidden Clue
   discoveryMessage: You found a clue that helps piece the story together!
   kind: 3
-  missionNumber: 0
-  requiredObstacleStage: 0
-  checkpointIndex: 0
-  requireCheckpointUnlocked: 0
+  missionNumber: 2
+  requiredObstacleStage: 3
+  checkpointIndex: 3
+  requireCheckpointUnlocked: 2
   bonusPoints: 5
   hideAfterCollect: 1
   perMission: 1
@@ -39759,8 +39783,8 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 1.5
-  m_Center: {x: -0.116804145, y: -0.000000003528498, z: 0.0031851886}
+  m_Radius: 1
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &760021509
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -45852,9 +45876,7 @@ Transform:
   - {fileID: 1702324358}
   - {fileID: 131742344}
   - {fileID: 1906000252}
-  - {fileID: 621580921}
-  - {fileID: 1132492597}
-  - {fileID: 502240186}
+  - {fileID: 2119833438}
   - {fileID: 2034463735}
   - {fileID: 309322743}
   - {fileID: 343354393}
@@ -60293,13 +60315,13 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -5.99, y: 4.48, z: 68.81}
-  m_LocalScale: {x: 5, y: 5, z: 5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 247055241}
   - {fileID: 254296087}
   - {fileID: 759649122}
-  m_Father: {fileID: 871658780}
+  m_Father: {fileID: 2119833438}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1133778216 stripped
 GameObject:
@@ -60811,27 +60833,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4402919970045682, guid: 76b8ffd7ef9a0dd448a25ba7816f7f28, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1
+      value: 2.5
       objectReference: {fileID: 0}
     - target: {fileID: 4402919970045682, guid: 76b8ffd7ef9a0dd448a25ba7816f7f28, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1
+      value: 2.5
       objectReference: {fileID: 0}
     - target: {fileID: 4402919970045682, guid: 76b8ffd7ef9a0dd448a25ba7816f7f28, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1
+      value: 2.5
       objectReference: {fileID: 0}
     - target: {fileID: 4402919970045682, guid: 76b8ffd7ef9a0dd448a25ba7816f7f28, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -3.82
+      value: -11.459999
       objectReference: {fileID: 0}
     - target: {fileID: 4402919970045682, guid: 76b8ffd7ef9a0dd448a25ba7816f7f28, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.77
+      value: 2.31
       objectReference: {fileID: 0}
     - target: {fileID: 4402919970045682, guid: 76b8ffd7ef9a0dd448a25ba7816f7f28, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -6.28
+      value: -18.84
       objectReference: {fileID: 0}
     - target: {fileID: 4402919970045682, guid: 76b8ffd7ef9a0dd448a25ba7816f7f28, type: 3}
       propertyPath: m_LocalRotation.w
@@ -60868,6 +60890,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1146032784283408, guid: 76b8ffd7ef9a0dd448a25ba7816f7f28, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1139945738}
+    - targetCorrespondingSourceObject: {fileID: 1146032784283408, guid: 76b8ffd7ef9a0dd448a25ba7816f7f28, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1139945739}
   m_SourcePrefab: {fileID: 100100000, guid: 76b8ffd7ef9a0dd448a25ba7816f7f28, type: 3}
 --- !u!4 &1139945736 stripped
 Transform:
@@ -60895,15 +60920,36 @@ MonoBehaviour:
   title: Hidden Clue
   discoveryMessage: You found a clue that helps piece the story together!
   kind: 1
-  missionNumber: 0
-  requiredObstacleStage: 0
-  checkpointIndex: 0
+  missionNumber: 3
+  requiredObstacleStage: 1
+  checkpointIndex: 1
   requireCheckpointUnlocked: 0
   bonusPoints: 5
   hideAfterCollect: 1
   perMission: 1
   bobAndSpin: 1
   visualTarget: {fileID: 0}
+--- !u!135 &1139945739
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1139945737}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 1
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &1140670574
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -79094,8 +79140,8 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 1.5
-  m_Center: {x: 0.0020000115, y: 0.010949626, z: -0.10499986}
+  m_Radius: 1
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &1479738265
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -79112,9 +79158,9 @@ MonoBehaviour:
   title: Hidden Clue
   discoveryMessage: You found a clue that helps piece the story together!
   kind: 1
-  missionNumber: 0
-  requiredObstacleStage: 0
-  checkpointIndex: 0
+  missionNumber: 1
+  requiredObstacleStage: 1
+  checkpointIndex: 1
   requireCheckpointUnlocked: 0
   bonusPoints: 5
   hideAfterCollect: 1
@@ -97449,27 +97495,27 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: f9b88f58eed72c049a62fe627e147c12, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.3333333
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f9b88f58eed72c049a62fe627e147c12, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.33333334
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f9b88f58eed72c049a62fe627e147c12, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.3333333
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f9b88f58eed72c049a62fe627e147c12, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -6.45
+      value: -19.349998
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f9b88f58eed72c049a62fe627e147c12, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -1.12
+      value: -3.3600001
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f9b88f58eed72c049a62fe627e147c12, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 9.96
+      value: 29.880001
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f9b88f58eed72c049a62fe627e147c12, type: 3}
       propertyPath: m_LocalRotation.w
@@ -97477,15 +97523,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f9b88f58eed72c049a62fe627e147c12, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.060757734
+      value: 0.060757738
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f9b88f58eed72c049a62fe627e147c12, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.08539343
+      value: 0.085393436
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f9b88f58eed72c049a62fe627e147c12, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.005217129
+      value: 0.0052171294
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f9b88f58eed72c049a62fe627e147c12, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -97503,13 +97549,17 @@ PrefabInstance:
       propertyPath: m_Name
       value: M3_CP2 Clue
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 3451118302482216456, guid: f9b88f58eed72c049a62fe627e147c12, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f9b88f58eed72c049a62fe627e147c12, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1842228977}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f9b88f58eed72c049a62fe627e147c12, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1842228978}
   m_SourcePrefab: {fileID: 100100000, guid: f9b88f58eed72c049a62fe627e147c12, type: 3}
 --- !u!4 &1842228975 stripped
 Transform:
@@ -97537,15 +97587,36 @@ MonoBehaviour:
   title: Hidden Clue
   discoveryMessage: You found a clue that helps piece the story together!
   kind: 0
-  missionNumber: 0
-  requiredObstacleStage: 0
-  checkpointIndex: 0
-  requireCheckpointUnlocked: 0
+  missionNumber: 3
+  requiredObstacleStage: 2
+  checkpointIndex: 2
+  requireCheckpointUnlocked: 1
   bonusPoints: 5
   hideAfterCollect: 1
   perMission: 1
   bobAndSpin: 1
   visualTarget: {fileID: 0}
+--- !u!135 &1842228978
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1842228976}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 1.5
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &1842343202
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -100938,7 +101009,7 @@ Transform:
   m_GameObject: {fileID: 1907685410}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 34.9, y: 8.06, z: 89.9}
+  m_LocalPosition: {x: 31.1, y: 8.06, z: 98.8}
   m_LocalScale: {x: 121.1, y: 13.06, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -110871,6 +110942,40 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e7c16a06f82aeae498a1e2b1b963726e, type: 3}
+--- !u!1 &2119833437
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2119833438}
+  m_Layer: 8
+  m_Name: G5_Clues
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2119833438
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2119833437}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 621580921}
+  - {fileID: 1132492597}
+  - {fileID: 502240186}
+  m_Father: {fileID: 871658780}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &2124215301
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -111261,27 +111366,27 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5083341464621964136, guid: f72c03a1c3f2a7549b91b17c73289212, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5083341464621964136, guid: f72c03a1c3f2a7549b91b17c73289212, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5083341464621964136, guid: f72c03a1c3f2a7549b91b17c73289212, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5083341464621964136, guid: f72c03a1c3f2a7549b91b17c73289212, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -12.97
+      value: -25.940002
       objectReference: {fileID: 0}
     - target: {fileID: 5083341464621964136, guid: f72c03a1c3f2a7549b91b17c73289212, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 10.353
+      value: 20.706
       objectReference: {fileID: 0}
     - target: {fileID: 5083341464621964136, guid: f72c03a1c3f2a7549b91b17c73289212, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 18.27
+      value: 36.54
       objectReference: {fileID: 0}
     - target: {fileID: 5083341464621964136, guid: f72c03a1c3f2a7549b91b17c73289212, type: 3}
       propertyPath: m_LocalRotation.w
@@ -111289,11 +111394,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5083341464621964136, guid: f72c03a1c3f2a7549b91b17c73289212, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.4477563
+      value: 0.44775632
       objectReference: {fileID: 0}
     - target: {fileID: 5083341464621964136, guid: f72c03a1c3f2a7549b91b17c73289212, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.097378194
+      value: -0.09737818
       objectReference: {fileID: 0}
     - target: {fileID: 5083341464621964136, guid: f72c03a1c3f2a7549b91b17c73289212, type: 3}
       propertyPath: m_LocalRotation.z

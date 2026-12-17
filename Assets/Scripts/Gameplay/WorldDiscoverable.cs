@@ -109,15 +109,15 @@ namespace NutriMind.Gameplay
             if (interactLayer >= 0) gameObject.layer = interactLayer;
 
             // If attached to a scaled-down FBX mesh (e.g. 0.012 scale), ensure the trigger sphere
-            // still has a usable world-space radius (~1.5 m).
+            // still has a usable world-space radius (minimum 0.8 m).
             var sphere = GetComponent<SphereCollider>();
             if (sphere != null && sphere.isTrigger)
             {
                 Vector3 lossy = transform.lossyScale;
                 float maxScale = Mathf.Max(Mathf.Abs(lossy.x), Mathf.Max(Mathf.Abs(lossy.y), Mathf.Abs(lossy.z)));
-                if (maxScale > 0.0001f && sphere.radius * maxScale < 1.5f)
+                if (maxScale > 0.0001f && sphere.radius * maxScale < 0.8f)
                 {
-                    sphere.radius = 1.5f / maxScale;
+                    sphere.radius = 0.8f / maxScale;
                 }
             }
         }

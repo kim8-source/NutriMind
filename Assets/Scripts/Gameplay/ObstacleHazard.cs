@@ -40,6 +40,7 @@ namespace NutriMind.Gameplay
         [SerializeField] GameObject[] barrierVisuals;
 
         Vector3 startPos;
+        Vector3 baseScale;
         float lastHitTime = -10f;
         float cycleTimer;
         bool barrierActive = true;
@@ -51,6 +52,7 @@ namespace NutriMind.Gameplay
         void Awake()
         {
             startPos = transform.position;
+            baseScale = transform.localScale;
             allColliders = GetComponentsInChildren<Collider>(true);
 
             // Ensure there is at least one trigger collider to detect the player
@@ -89,7 +91,7 @@ namespace NutriMind.Gameplay
                     break;
                 case ObstacleType.ChemicalPuddle:
                     float pulse = 1f + 0.04f * Mathf.Sin(Time.time * 4f);
-                    transform.localScale = new Vector3(transform.localScale.x, transform.localScale.y, transform.localScale.z) * (pulse / Mathf.Max(0.95f, transform.localScale.y > 0 ? 1f : 1f));
+                    transform.localScale = baseScale * pulse;
                     break;
             }
         }
@@ -150,7 +152,8 @@ namespace NutriMind.Gameplay
                 }
                 for (int i = 0; i < allColliders.Length; i++)
                 {
-                    if (allColliders[i] != null) allColliders[i].enabled = barrierActive;
+                    if (allColliders[i] != null && allColliders[i].isTrigger)
+                        allColliders[i].enabled = barrierActive;
                 }
             }
         }

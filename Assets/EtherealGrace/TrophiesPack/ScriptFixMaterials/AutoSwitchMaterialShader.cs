@@ -7,6 +7,7 @@
  - Includes menu command to run manually == Tools --> AutoSwitchMaterial (EG) --> Fix Materials
  */
 
+#if UNITY_EDITOR
 using UnityEditor;
 using UnityEngine;
 using System.IO;
@@ -177,4 +178,5 @@ namespace EtherealGrace.MaterialTools
         }
     }
 }
+#endif
 
